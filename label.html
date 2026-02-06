@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Étiquette de colis - GoldWay</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --gold: #FFD700;
+            --dark-blue: #1a1a2e;
+            --light-gold: #FFE55C;
+            --white: #ffffff;
+            --light-gray: #f5f5f5;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, var(--dark-blue) 0%, #2d2d44 100%);
+            color: var(--white);
+            min-height: 100vh;
+            padding: 2rem 1rem;
+        }
+        .container { max-width: 800px; margin: 0 auto; }
+        .header { text-align: center; margin-bottom: 2rem; }
+        .header h1 { font-size: 2rem; color: var(--gold); margin-bottom: 0.5rem; }
+        
+        .label-preview {
+            background: white;
+            border: 3px solid var(--gold);
+            border-radius: 15px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            color: #000;
+        }
+        
+        .label-header {
+            text-align: center;
+            padding-bottom: 1rem;
+            border-bottom: 3px solid var(--gold);
+            margin-bottom: 1.5rem;
+        }
+        .label-logo {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--gold);
+        }
+        
+        .label-content {
+            display: grid;
+            grid-template-columns: 200px 1fr;
+            gap: 2rem;
+        }
+        
+        .qr-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1rem;
+        }
+        #qrcode {
+            padding: 10px;
+            background: white;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+        }
+        .code-display {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: var(--gold);
+            text-align: center;
+        }
+        
+        .info-section {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+        .info-block {
+            padding: 1rem;
+            background: #f8f8f8;
+            border-radius: 8px;
+            border-left: 4px solid var(--gold);
+        }
+        .info-label {
+            font-size: 0.85rem;
+            color: #666;
+            margin-bottom: 0.3rem;
+        }
+        .info-value {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #000;
+        }
+        
+        .label-footer {
+            margin-top: 1.5rem;
+            padding-top: 1rem;
+            border-top: 2px solid #ddd;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            text-align: center;
+            font-size: 0.85rem;
+        }
+        
+        .actions {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+        .btn {
+            flex: 1;
+            padding: 1rem 2rem;
+            border-radius: 25px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 1rem;
+            border: none;
+        }
+        .btn-primary {
+            background: var(--gold);
+            color: var(--dark-blue);
+        }
+        .btn-secondary {
+            background: transparent;
+            border: 2px solid var(--gold);
+            color: var(--gold);
+        }
+        .btn:hover {
+            transform: scale(1.02);
+        }
+        
+        @media (max-width: 768px) {
+            .label-content {
+                grid-template-columns: 1fr;
+            }
+            .actions {
+                flex-direction: column;
+            }
+        }
+        
+        @media print {
+            body {
+                background: white;
+            }
+            .container {
+                max-width: 100%;
+            }
+            .actions, .header p {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏷️ Étiquette de colis</h1>
+            <p>Imprimez et collez sur votre colis</p>
+        </div>
+
+        <div class="label-preview" id="labelPreview">
+            <div class="label-header">
+                <div class="label-logo">✨ GOLDWAY</div>
+                <div style="font-size: 0.9rem; color: #666;">Le BlaBlaCar du colis</div>
+            </div>
+
+            <div class="label-content">
+                <div class="qr-section">
+                    <div id="qrcode"></div>
+                    <div class="code-display" id="codeDisplay">GW-2025-XXXXX</div>
+                </div>
+
+                <div class="info-section">
+                    <div class="info-block">
+                        <div class="info-label">📤 EXPÉDITEUR</div>
+                        <div class="info-value" id="senderName">Nom Prénom</div>
+                        <div style="font-size: 0.9rem; color: #666; margin-top: 0.3rem;">
+                            <span id="senderCity">Paris, France</span> 🇫🇷
+                        </div>
+                    </div>
+
+                    <div class="info-block">
+                        <div class="info-label">📥 DESTINATAIRE</div>
+                        <div class="info-value" id="recipientName">Nom Prénom</div>
+                        <div style="font-size: 0.9rem; color: #666; margin-top: 0.3rem;">
+                            <span id="recipientAddress">Adresse complète</span>
+                        </div>
+                        <div style="font-size: 0.9rem; color: #666;">
+                            <span id="recipientCity">Bamako, Mali</span> 🇲🇱
+                        </div>
+                        <div style="font-size: 0.9rem; color: #666; margin-top: 0.3rem;">
+                            📞 <span id="recipientPhone">+223 XX XX XX XX</span>
+                        </div>
+                    </div>
+
+                    <div class="info-block">
+                        <div class="info-label">✈️ VOYAGEUR</div>
+                        <div class="info-value" id="travelerName">Mamadou D.</div>
+                        <div style="font-size: 0.9rem; color: #666; margin-top: 0.3rem;">
+                            📞 <span id="travelerPhone">+33 6 XX XX XX XX</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="label-footer">
+                <div>
+                    <div style="font-weight: 600; color: #000;">⚖️ Poids</div>
+                    <div id="weight">5 kg</div>
+                </div>
+                <div>
+                    <div style="font-weight: 600; color: #000;">📦 Contenu</div>
+                    <div id="content">Vêtements</div>
+                </div>
+                <div>
+                    <div style="font-weight: 600; color: #000;">📅 Date</div>
+                    <div id="date">15 fév 2025</div>
+                </div>
+            </div>
+
+            <div style="margin-top: 1.5rem; padding-top: 1rem; border-top: 2px solid #ddd; font-size: 0.85rem; color: #666; text-align: center;">
+                ⚠️ Ne pas ouvrir • Scannez le QR code pour suivre le colis • goldway.fr
+            </div>
+        </div>
+
+        <div class="actions">
+            <button class="btn btn-secondary" onclick="window.print()">
+                🖨️ Imprimer
+            </button>
+            <button class="btn btn-primary" onclick="downloadPDF()">
+                📥 Télécharger PDF
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Récupérer les données du colis
+        const parcelData = JSON.parse(localStorage.getItem('current_parcel') || '{}');
+        const code = parcelData.code || 'GW-2025-' + Math.random().toString(36).substr(2, 5).toUpperCase();
+
+        // Générer le QR code
+        new QRCode(document.getElementById("qrcode"), {
+            text: code,
+            width: 180,
+            height: 180,
+            colorDark: "#000000",
+            colorLight: "#ffffff",
+            correctLevel: QRCode.CorrectLevel.H
+        });
+
+        // Afficher le code
+        document.getElementById('codeDisplay').textContent = code;
+
+        // Pré-remplir avec des données de test (à remplacer par vraies données)
+        document.getElementById('senderName').textContent = 'Fatou Binta';
+        document.getElementById('senderCity').textContent = 'Paris 18e, France';
+        
+        document.getElementById('recipientName').textContent = 'Amadou Bakary';
+        document.getElementById('recipientAddress').textContent = 'Rue 123, Quartier Hippodrome';
+        document.getElementById('recipientCity').textContent = 'Bamako, Mali';
+        document.getElementById('recipientPhone').textContent = '+223 70 12 34 56';
+        
+        document.getElementById('travelerName').textContent = 'Mamadou D.';
+        document.getElementById('travelerPhone').textContent = '+33 6 12 34 56 78';
+        
+        document.getElementById('weight').textContent = '5 kg';
+        document.getElementById('content').textContent = 'Vêtements';
+        
+        const today = new Date();
+        document.getElementById('date').textContent = today.toLocaleDateString('fr-FR', { 
+            day: 'numeric', 
+            month: 'short', 
+            year: 'numeric' 
+        });
+
+        function downloadPDF() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            
+            // Titre
+            doc.setFontSize(20);
+            doc.setTextColor(255, 215, 0);
+            doc.text('GOLDWAY', 105, 20, { align: 'center' });
+            
+            doc.setFontSize(10);
+            doc.setTextColor(100, 100, 100);
+            doc.text('Le BlaBlaCar du colis', 105, 27, { align: 'center' });
+            
+            // Code
+            doc.setFontSize(16);
+            doc.setTextColor(0, 0, 0);
+            doc.text(code, 105, 40, { align: 'center' });
+            
+            // QR Code (converti en image)
+            const qrCanvas = document.querySelector('#qrcode canvas');
+            const qrImage = qrCanvas.toDataURL('image/png');
+            doc.addImage(qrImage, 'PNG', 15, 50, 50, 50);
+            
+            // Infos
+            doc.setFontSize(12);
+            doc.text('EXPÉDITEUR:', 75, 60);
+            doc.setFontSize(10);
+            doc.text(document.getElementById('senderName').textContent, 75, 67);
+            doc.text(document.getElementById('senderCity').textContent, 75, 73);
+            
+            doc.setFontSize(12);
+            doc.text('DESTINATAIRE:', 75, 90);
+            doc.setFontSize(10);
+            doc.text(document.getElementById('recipientName').textContent, 75, 97);
+            doc.text(document.getElementById('recipientAddress').textContent, 75, 103);
+            doc.text(document.getElementById('recipientCity').textContent, 75, 109);
+            doc.text('Tel: ' + document.getElementById('recipientPhone').textContent, 75, 115);
+            
+            doc.setFontSize(12);
+            doc.text('VOYAGEUR:', 75, 130);
+            doc.setFontSize(10);
+            doc.text(document.getElementById('travelerName').textContent, 75, 137);
+            doc.text('Tel: ' + document.getElementById('travelerPhone').textContent, 75, 143);
+            
+            // Footer
+            doc.setFontSize(10);
+            doc.text('Poids: ' + document.getElementById('weight').textContent, 20, 160);
+            doc.text('Contenu: ' + document.getElementById('content').textContent, 70, 160);
+            doc.text('Date: ' + document.getElementById('date').textContent, 140, 160);
+            
+            doc.setFontSize(8);
+            doc.setTextColor(150, 150, 150);
+            doc.text('Ne pas ouvrir - Scannez le QR code - goldway.fr', 105, 175, { align: 'center' });
+            
+            // Télécharger
+            doc.save('etiquette-' + code + '.pdf');
+            
+            alert('✅ Étiquette PDF téléchargée !\n\nImprimez-la et collez-la sur votre colis.');
+        }
+    </script>
+</body>
+</html>

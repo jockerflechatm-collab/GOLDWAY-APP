@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trouver un voyageur - GoldWay</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --gold: #FFD700;
+            --dark-blue: #1a1a2e;
+            --light-gold: #FFE55C;
+            --white: #ffffff;
+            --light-gray: #f5f5f5;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, var(--dark-blue) 0%, #2d2d44 100%);
+            color: var(--white);
+            min-height: 100vh;
+            padding: 2rem 1rem;
+        }
+        .container { max-width: 900px; margin: 0 auto; }
+        .header { text-align: center; margin-bottom: 2rem; }
+        .header h1 { font-size: 2rem; color: var(--gold); margin-bottom: 0.5rem; }
+        
+        .location-card {
+            background: rgba(255, 215, 0, 0.1);
+            border: 2px solid var(--gold);
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+        .location-icon { font-size: 3rem; margin-bottom: 0.5rem; }
+        .btn-location {
+            background: var(--gold);
+            color: var(--dark-blue);
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 25px;
+            font-weight: 700;
+            cursor: pointer;
+            font-size: 1rem;
+            margin-top: 1rem;
+        }
+        
+        .search-filters {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 215, 0, 0.3);
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        .filter-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+        .filter-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--gold);
+            font-weight: 500;
+        }
+        .filter-group select, .filter-group input {
+            width: 100%;
+            padding: 0.8rem;
+            border: 2px solid rgba(255, 215, 0, 0.3);
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--white);
+            font-size: 1rem;
+        }
+        
+        .view-toggle {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            justify-content: center;
+        }
+        .view-btn {
+            padding: 0.8rem 1.5rem;
+            border: 2px solid var(--gold);
+            background: transparent;
+            color: var(--gold);
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        .view-btn.active {
+            background: var(--gold);
+            color: var(--dark-blue);
+        }
+        
+        .traveler-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 215, 0, 0.3);
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            transition: all 0.3s;
+        }
+        .traveler-card:hover {
+            border-color: var(--gold);
+            transform: translateY(-3px);
+        }
+        
+        .traveler-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 1rem;
+        }
+        .traveler-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        .traveler-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: var(--gold);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+        }
+        .traveler-name {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--gold);
+            margin-bottom: 0.3rem;
+        }
+        .distance {
+            font-size: 0.9rem;
+            color: var(--light-gold);
+            font-weight: 600;
+        }
+        .rating {
+            color: var(--gold);
+            font-size: 0.9rem;
+        }
+        
+        .trip-info {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+            padding: 1rem;
+            margin: 1rem 0;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+        }
+        .trip-detail {
+            display: flex;
+            flex-direction: column;
+        }
+        .detail-label {
+            font-size: 0.85rem;
+            color: var(--light-gray);
+            margin-bottom: 0.3rem;
+        }
+        .detail-value {
+            font-weight: 600;
+            color: var(--white);
+            font-size: 1.1rem;
+        }
+        
+        .price-tag {
+            background: rgba(255, 215, 0, 0.2);
+            border: 2px solid var(--gold);
+            border-radius: 10px;
+            padding: 0.8rem;
+            text-align: center;
+            margin: 1rem 0;
+        }
+        .price-value {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: var(--gold);
+        }
+        
+        .actions {
+            display: flex;
+            gap: 1rem;
+        }
+        .btn-primary {
+            flex: 1;
+            background: var(--gold);
+            color: var(--dark-blue);
+            border: none;
+            padding: 0.8rem 1.5rem;
+            border-radius: 25px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .btn-secondary {
+            flex: 1;
+            background: transparent;
+            border: 2px solid var(--gold);
+            color: var(--gold);
+            padding: 0.8rem 1.5rem;
+            border-radius: 25px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        
+        @media (max-width: 768px) {
+            .filter-row { grid-template-columns: 1fr; }
+            .trip-info { grid-template-columns: 1fr; }
+            .actions { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔍 Trouver un voyageur</h1>
+            <p>Voyageurs proches de vous vers votre destination</p>
+        </div>
+
+        <!-- Géolocalisation -->
+        <div class="location-card" id="locationCard">
+            <div class="location-icon">📍</div>
+            <h3 style="color: var(--gold); margin-bottom: 0.5rem;">Activer ma position</h3>
+            <p style="color: var(--light-gray);">
+                Pour voir les voyageurs proches de chez vous
+            </p>
+            <button class="btn-location" onclick="enableLocation()">
+                📍 Activer la géolocalisation
+            </button>
+        </div>
+
+        <div id="locationActive" style="display: none;">
+            <div class="location-card">
+                <div style="font-size: 1.5rem;">✅ Position activée</div>
+                <p style="color: var(--gold); margin-top: 0.5rem;">
+                    <span id="userLocation">Paris 18e</span>
+                </p>
+            </div>
+        </div>
+
+        <!-- Filtres -->
+        <div class="search-filters">
+            <div class="filter-row">
+                <div class="filter-group">
+                    <label>🌍 Destination</label>
+                    <select id="destination">
+                        <option value="">Toutes destinations</option>
+                        <option value="ML">🇲🇱 Mali - Bamako</option>
+                        <option value="SN">🇸🇳 Sénégal - Dakar</option>
+                        <option value="CI">🇨🇮 Côte d'Ivoire - Abidjan</option>
+                        <option value="BF">🇧🇫 Burkina Faso - Ouagadougou</option>
+                        <option value="CM">🇨🇲 Cameroun - Yaoundé</option>
+                        <option value="CD">🇨🇩 RD Congo - Kinshasa</option>
+                        <option value="CG">🇨🇬 Congo - Brazzaville</option>
+                        <option value="NE">🇳🇪 Niger - Niamey</option>
+                        <option value="MR">🇲🇷 Mauritanie - Nouakchott</option>
+                        <option value="GM">🇬🇲 Gambie - Banjul</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>📍 Distance max</label>
+                    <select id="distance">
+                        <option value="1">Moins de 1 km</option>
+                        <option value="5" selected>Moins de 5 km</option>
+                        <option value="10">Moins de 10 km</option>
+                        <option value="999">Tout Paris</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>📅 Date départ</label>
+                    <input type="date" id="dateFilter">
+                </div>
+                <div class="filter-group">
+                    <label>⚖️ Poids minimum (kg)</label>
+                    <input type="number" id="weightFilter" min="0" placeholder="Ex: 5">
+                </div>
+            </div>
+        </div>
+
+        <!-- Toggle vue -->
+        <div class="view-toggle">
+            <button class="view-btn active" onclick="showList()">📋 Liste</button>
+            <button class="view-btn" onclick="showMap()">🗺️ Carte</button>
+        </div>
+
+        <!-- Résultats -->
+        <div id="results-count" style="text-align: center; color: var(--gold); font-weight: 600; margin-bottom: 1.5rem;">
+            5 voyageurs disponibles
+        </div>
+
+        <div id="travelers-list">
+            <!-- Voyageur 1 -->
+            <div class="traveler-card">
+                <div class="traveler-header">
+                    <div class="traveler-info">
+                        <div class="traveler-avatar">👨</div>
+                        <div>
+                            <div class="traveler-name">Mamadou D.</div>
+                            <div class="distance">📍 800m de vous • Paris 19e</div>
+                            <div class="rating">⭐⭐⭐⭐⭐ 5.0 (47 avis)</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="trip-info">
+                    <div class="trip-detail">
+                        <span class="detail-label">Trajet</span>
+                        <span class="detail-value">🇫🇷 Paris → 🇲🇱 Bamako</span>
+                    </div>
+                    <div class="trip-detail">
+                        <span class="detail-label">Date départ</span>
+                        <span class="detail-value">15 février 2025</span>
+                    </div>
+                    <div class="trip-detail">
+                        <span class="detail-label">Vol</span>
+                        <span class="detail-value">Air France AF778</span>
+                    </div>
+                    <div class="trip-detail">
+                        <span class="detail-label">Disponible</span>
+                        <span class="detail-value">15 kg</span>
+                    </div>
+                </div>
+
+                <div class="price-tag">
+                    <div style="font-size: 0.9rem; color: var(--light-gray);">Prix</div>
+                    <div class="price-value">10€/kg</div>
+                    <div style="font-size: 0.85rem; color: var(--light-gray); margin-top: 0.3rem;">
+                        RDV direct • Flexible
+                    </div>
+                </div>
+
+                <p style="color: var(--light-gray); margin: 1rem 0; font-style: italic;">
+                    💬 "Voyageur régulier Paris-Bamako depuis 3 ans. Sérieux et ponctuel. On s'organise facilement pour le RDV !"
+                </p>
+
+                <div class="actions">
+                    <button class="btn-primary" onclick="contactTraveler('Mamadou D.')">
+                        💬 Contacter
+                    </button>
+                    <button class="btn-secondary" onclick="viewProfile('Mamadou D.')">
+                        👤 Voir profil
+                    </button>
+                </div>
+            </div>
+
+            <!-- Voyageur 2 -->
+            <div class="traveler-card">
+                <div class="traveler-header">
+                    <div class="traveler-info">
+                        <div class="traveler-avatar">👩</div>
+                        <div>
+                            <div class="traveler-name">Fatou S.</div>
+                            <div class="distance">📍 1.5km de vous • Paris 10e</div>
+                            <div class="rating">⭐⭐⭐⭐ 4.8 (23 avis)</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="trip-info">
+                    <div class="trip-detail">
+                        <span class="detail-label">Trajet</span>
+                        <span class="detail-value">🇫🇷 Paris → 🇸🇳 Dakar</span>
+                    </div>
+                    <div class="trip-detail">
+                        <span class="detail-label">Date départ</span>
+                        <span class="detail-value">16 février 2025</span>
+                    </div>
+                    <div class="trip-detail">
+                        <span class="detail-label">Vol</span>
+                        <span class="detail-value">Turkish TK620</span>
+                    </div>
+                    <div class="trip-detail">
+                        <span class="detail-label">Disponible</span>
+                        <span class="detail-value">8 kg</span>
+                    </div>
+                </div>
+
+                <div class="price-tag">
+                    <div style="font-size: 0.9rem; color: var(--light-gray);">Prix</div>
+                    <div class="price-value">10€/kg</div>
+                    <div style="font-size: 0.85rem; color: var(--light-gray); margin-top: 0.3rem;">
+                        RDV direct • Flexible
+                    </div>
+                </div>
+
+                <p style="color: var(--light-gray); margin: 1rem 0; font-style: italic;">
+                    💬 "Très arrangeante. On se voit où vous voulez. Métro ou café, comme ça vous arrange !"
+                </p>
+
+                <div class="actions">
+                    <button class="btn-primary" onclick="contactTraveler('Fatou S.')">
+                        💬 Contacter
+                    </button>
+                    <button class="btn-secondary" onclick="viewProfile('Fatou S.')">
+                        👤 Voir profil
+                    </button>
+                </div>
+            </div>
+
+            <!-- Voyageur 3 -->
+            <div class="traveler-card">
+                <div class="traveler-header">
+                    <div class="traveler-info">
+                        <div class="traveler-avatar">👨</div>
+                        <div>
+                            <div class="traveler-name">Ibrahim K.</div>
+                            <div class="distance">📍 3km de vous • Paris 20e</div>
+                            <div class="rating">⭐⭐⭐⭐ 4.5 (8 avis)</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="trip-info">
+                    <div class="trip-detail">
+                        <span class="detail-label">Trajet</span>
+                        <span class="detail-value">🇫🇷 Paris → 🇲🇱 Bamako</span>
+                    </div>
+                    <div class="trip-detail">
+                        <span class="detail-label">Date départ</span>
+                        <span class="detail-value">20 février 2025</span>
+                    </div>
+                    <div class="trip-detail">
+                        <span class="detail-label">Vol</span>
+                        <span class="detail-value">Air France AF879</span>
+                    </div>
+                    <div class="trip-detail">
+                        <span class="detail-label">Disponible</span>
+                        <span class="detail-value">12 kg</span>
+                    </div>
+                </div>
+
+                <div class="price-tag">
+                    <div style="font-size: 0.9rem; color: var(--light-gray);">Prix</div>
+                    <div class="price-value">10€/kg</div>
+                    <div style="font-size: 0.85rem; color: var(--light-gray); margin-top: 0.3rem;">
+                        RDV direct • Flexible
+                    </div>
+                </div>
+
+                <p style="color: var(--light-gray); margin: 1rem 0; font-style: italic;">
+                    💬 "Disponible pour RDV près du métro Gambetta. Flexible sur les horaires !"
+                </p>
+
+                <div class="actions">
+                    <button class="btn-primary" onclick="contactTraveler('Ibrahim K.')">
+                        💬 Contacter
+                    </button>
+                    <button class="btn-secondary" onclick="viewProfile('Ibrahim K.')">
+                        👤 Voir profil
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function enableLocation() {
+            if ("geolocation" in navigator) {
+                navigator.geolocation.getCurrentPosition(
+                    function(position) {
+                        const lat = position.coords.latitude;
+                        const lon = position.coords.longitude;
+                        
+                        // Sauvegarder la position
+                        localStorage.setItem('user_lat', lat);
+                        localStorage.setItem('user_lon', lon);
+                        
+                        // Afficher succès
+                        document.getElementById('locationCard').style.display = 'none';
+                        document.getElementById('locationActive').style.display = 'block';
+                        
+                        alert('✅ Position activée ! Vous voyez maintenant les voyageurs proches de vous.');
+                    },
+                    function(error) {
+                        alert('❌ Impossible d\'activer la géolocalisation. Vous pouvez quand même utiliser l\'app.');
+                    }
+                );
+            } else {
+                alert('❌ Votre navigateur ne supporte pas la géolocalisation.');
+            }
+        }
+
+        function showList() {
+            document.querySelectorAll('.view-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            // Afficher liste (déjà affiché)
+        }
+
+        function showMap() {
+            document.querySelectorAll('.view-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            alert('🗺️ Vue carte bientôt disponible ! (Intégration Google Maps en cours)');
+        }
+
+        function contactTraveler(name) {
+            alert(`💬 Ouverture de la messagerie avec ${name}...\n\n(Fonctionnalité messagerie en cours de développement)`);
+            // window.location.href = 'chat.html?with=' + encodeURIComponent(name);
+        }
+
+        function viewProfile(name) {
+            alert(`👤 Profil de ${name}\n\n(Fonctionnalité bientôt disponible)`);
+        }
+
+        // Charger position si déjà activée
+        window.addEventListener('load', function() {
+            const lat = localStorage.getItem('user_lat');
+            const lon = localStorage.getItem('user_lon');
+            
+            if (lat && lon) {
+                document.getElementById('locationCard').style.display = 'none';
+                document.getElementById('locationActive').style.display = 'block';
+            }
+        });
+    </script>
+</body>
+</html>

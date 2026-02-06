@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rechercher un voyageur - GoldWay</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --gold: #FFD700;
+            --dark-blue: #1a1a2e;
+            --light-gold: #FFE55C;
+            --white: #ffffff;
+            --light-gray: #f5f5f5;
+            --bronze: #CD7F32;
+            --silver: #C0C0C0;
+            --gold-badge: #FFD700;
+            --diamond: #B9F2FF;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, var(--dark-blue) 0%, #2d2d44 100%);
+            color: var(--white);
+            min-height: 100vh;
+            padding: 2rem 1rem;
+        }
+        .container { max-width: 900px; margin: 0 auto; }
+        .header { text-align: center; margin-bottom: 2rem; }
+        .header h1 { font-size: 2rem; color: var(--gold); margin-bottom: 0.5rem; }
+        
+        .filters {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 215, 0, 0.3);
+            border-radius: 20px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        .filter-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+        .filter-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--gold);
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+        .filter-group input, .filter-group select {
+            width: 100%;
+            padding: 0.6rem;
+            border: 2px solid rgba(255, 215, 0, 0.3);
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--white);
+            font-size: 0.9rem;
+        }
+
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+        .results-count { color: var(--gold); font-weight: 600; }
+
+        .traveler-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 215, 0, 0.3);
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            transition: all 0.3s;
+        }
+        .traveler-card:hover {
+            border-color: var(--gold);
+            transform: translateY(-3px);
+            box-shadow: 0 5px 20px rgba(255, 215, 0, 0.2);
+        }
+
+        .traveler-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 1rem;
+        }
+        .traveler-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        .traveler-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: var(--gold);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+        }
+        .traveler-details h3 {
+            color: var(--gold);
+            margin-bottom: 0.3rem;
+        }
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+        .badge-bronze { background: rgba(205, 127, 50, 0.2); color: var(--bronze); border: 1px solid var(--bronze); }
+        .badge-silver { background: rgba(192, 192, 192, 0.2); color: var(--silver); border: 1px solid var(--silver); }
+        .badge-gold { background: rgba(255, 215, 0, 0.2); color: var(--gold-badge); border: 1px solid var(--gold-badge); }
+        .badge-diamond { background: rgba(185, 242, 255, 0.2); color: var(--diamond); border: 1px solid var(--diamond); }
+
+        .rating {
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+            color: var(--gold);
+        }
+
+        .trip-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin: 1rem 0;
+            padding: 1rem;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+        }
+        .detail-item {
+            display: flex;
+            flex-direction: column;
+        }
+        .detail-label {
+            font-size: 0.85rem;
+            color: var(--light-gray);
+            margin-bottom: 0.3rem;
+        }
+        .detail-value {
+            font-weight: 600;
+            color: var(--white);
+        }
+
+        .price-section {
+            background: rgba(255, 215, 0, 0.1);
+            border: 2px solid var(--gold);
+            border-radius: 10px;
+            padding: 1rem;
+            margin: 1rem 0;
+        }
+        .price-big {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: var(--gold);
+        }
+
+        .actions {
+            display: flex;
+            gap: 1rem;
+        }
+        .btn-primary {
+            flex: 1;
+            background: var(--gold);
+            color: var(--dark-blue);
+            border: none;
+            padding: 0.8rem 1.5rem;
+            border-radius: 25px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .btn-primary:hover {
+            background: var(--light-gold);
+            transform: scale(1.02);
+        }
+        .btn-secondary {
+            background: transparent;
+            border: 2px solid var(--gold);
+            color: var(--gold);
+            padding: 0.8rem 1.5rem;
+            border-radius: 25px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .btn-secondary:hover {
+            background: rgba(255, 215, 0, 0.1);
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 3rem;
+            color: var(--light-gray);
+        }
+        .no-results-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+        }
+
+        @media (max-width: 768px) {
+            .filter-row { grid-template-columns: 1fr; }
+            .trip-details { grid-template-columns: 1fr; }
+            .actions { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔍 Rechercher un voyageur</h1>
+            <p>Trouvez le voyageur idéal pour votre colis</p>
+        </div>
+
+        <!-- Filtres -->
+        <div class="filters">
+            <div class="filter-row">
+                <div class="filter-group">
+                    <label>Départ</label>
+                    <select id="filterFrom">
+                        <option value="">Toutes les villes</option>
+                        <option value="Paris">Paris</option>
+                        <option value="Bamako">Bamako</option>
+                        <option value="Dakar">Dakar</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Arrivée</label>
+                    <select id="filterTo">
+                        <option value="">Toutes les villes</option>
+                        <option value="Bamako">Bamako</option>
+                        <option value="Paris">Paris</option>
+                        <option value="Dakar">Dakar</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Date minimum</label>
+                    <input type="date" id="filterDate">
+                </div>
+                <div class="filter-group">
+                    <label>Poids minimum (kg)</label>
+                    <input type="number" id="filterWeight" min="0" placeholder="Ex: 5">
+                </div>
+            </div>
+        </div>
+
+        <!-- Résultats -->
+        <div class="results-header">
+            <div class="results-count" id="resultsCount">5 voyageurs disponibles</div>
+        </div>
+
+        <div id="travelers-list">
+            <!-- Voyageur 1 - Gold -->
+            <div class="traveler-card">
+                <div class="traveler-header">
+                    <div class="traveler-info">
+                        <div class="traveler-avatar">👨</div>
+                        <div class="traveler-details">
+                            <h3>Mamadou D.</h3>
+                            <div class="rating">
+                                ⭐⭐⭐⭐⭐ <span style="margin-left: 0.5rem;">5.0 (47 avis)</span>
+                            </div>
+                            <span class="badge badge-gold">🏆 Voyageur OR</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="trip-details">
+                    <div class="detail-item">
+                        <span class="detail-label">Trajet</span>
+                        <span class="detail-value">🇫🇷 Paris → 🇲🇱 Bamako</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Date de départ</span>
+                        <span class="detail-value">15 février 2025</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Vol</span>
+                        <span class="detail-value">Air France AF778</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Espace disponible</span>
+                        <span class="detail-value">15 kg</span>
+                    </div>
+                </div>
+
+                <div class="price-section">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <div style="font-size: 0.9rem; color: var(--light-gray);">Prix total (10kg)</div>
+                            <div class="price-big">100€</div>
+                            <div style="font-size: 0.85rem; color: var(--light-gray);">10€/kg • Livraison incluse</div>
+                        </div>
+                        <div style="text-align: right;">
+                            <div style="font-size: 0.85rem; color: var(--light-gray);">Soit en FCFA</div>
+                            <div style="font-size: 1.3rem; font-weight: bold; color: var(--light-gold);">70 000 FCFA</div>
+                        </div>
+                    </div>
+                </div>
+
+                <p style="color: var(--light-gray); margin: 1rem 0; font-style: italic;">
+                    "Voyageur régulier Paris-Bamako depuis 3 ans. Sérieux et ponctuel."
+                </p>
+
+                <div class="actions">
+                    <button class="btn-primary" onclick="reserve('Mamadou D.')">Réserver 📦</button>
+                    <button class="btn-secondary" onclick="chat('Mamadou D.')">Message 💬</button>
+                </div>
+            </div>
+
+            <!-- Voyageur 2 - Silver -->
+            <div class="traveler-card">
+                <div class="traveler-header">
+                    <div class="traveler-info">
+                        <div class="traveler-avatar">👩</div>
+                        <div class="traveler-details">
+                            <h3>Fatou S.</h3>
+                            <div class="rating">
+                                ⭐⭐⭐⭐ <span style="margin-left: 0.5rem;">4.8 (12 avis)</span>
+                            </div>
+                            <span class="badge badge-silver">🥈 Voyageuse ARGENT</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="trip-details">
+                    <div class="detail-item">
+                        <span class="detail-label">Trajet</span>
+                        <span class="detail-value">🇫🇷 Paris → 🇲🇱 Bamako</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Date de départ</span>
+                        <span class="detail-value">16 février 2025</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Vol</span>
+                        <span class="detail-value">Turkish Airlines TK620</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Espace disponible</span>
+                        <span class="detail-value">8 kg</span>
+                    </div>
+                </div>
+
+                <div class="price-section">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <div style="font-size: 0.9rem; color: var(--light-gray);">Prix total (5kg)</div>
+                            <div class="price-big">50€</div>
+                            <div style="font-size: 0.85rem; color: var(--light-gray);">10€/kg • Livraison incluse</div>
+                        </div>
+                        <div style="text-align: right;">
+                            <div style="font-size: 0.85rem; color: var(--light-gray);">Soit en FCFA</div>
+                            <div style="font-size: 1.3rem; font-weight: bold; color: var(--light-gold);">35 000 FCFA</div>
+                        </div>
+                    </div>
+                </div>
+
+                <p style="color: var(--light-gray); margin: 1rem 0; font-style: italic;">
+                    "Très arrangeante. J'accepte les petits colis fragiles."
+                </p>
+
+                <div class="actions">
+                    <button class="btn-primary" onclick="reserve('Fatou S.')">Réserver 📦</button>
+                    <button class="btn-secondary" onclick="chat('Fatou S.')">Message 💬</button>
+                </div>
+            </div>
+
+            <!-- Voyageur 3 - Bronze -->
+            <div class="traveler-card">
+                <div class="traveler-header">
+                    <div class="traveler-info">
+                        <div class="traveler-avatar">👨</div>
+                        <div class="traveler-details">
+                            <h3>Ibrahim K.</h3>
+                            <div class="rating">
+                                ⭐⭐⭐⭐ <span style="margin-left: 0.5rem;">4.5 (3 avis)</span>
+                            </div>
+                            <span class="badge badge-bronze">🥉 Nouveau voyageur</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="trip-details">
+                    <div class="detail-item">
+                        <span class="detail-label">Trajet</span>
+                        <span class="detail-value">🇲🇱 Bamako → 🇫🇷 Paris</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Date de départ</span>
+                        <span class="detail-value">20 février 2025</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Vol</span>
+                        <span class="detail-value">Air France AF879</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Espace disponible</span>
+                        <span class="detail-value">12 kg</span>
+                    </div>
+                </div>
+
+                <div class="price-section">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <div style="font-size: 0.9rem; color: var(--light-gray);">Prix total (10kg)</div>
+                            <div class="price-big">70 000 FCFA</div>
+                            <div style="font-size: 0.85rem; color: var(--light-gray);">7000 FCFA/kg • Livraison incluse</div>
+                        </div>
+                        <div style="text-align: right;">
+                            <div style="font-size: 0.85rem; color: var(--light-gray);">Soit en €</div>
+                            <div style="font-size: 1.3rem; font-weight: bold; color: var(--light-gold);">100€</div>
+                        </div>
+                    </div>
+                </div>
+
+                <p style="color: var(--light-gray); margin: 1rem 0; font-style: italic;">
+                    "Premier voyage avec GoldWay. Motivé et sérieux !"
+                </p>
+
+                <div class="actions">
+                    <button class="btn-primary" onclick="reserve('Ibrahim K.')">Réserver 📦</button>
+                    <button class="btn-secondary" onclick="chat('Ibrahim K.')">Message 💬</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function reserve(travelerName) {
+            if (confirm(`Réserver avec ${travelerName} ?\n\nVous serez redirigé vers la page de paiement.`)) {
+                alert('✅ Réservation en cours... (Fonctionnalité de paiement bientôt disponible)');
+                // window.location.href = 'payment.html?traveler=' + encodeURIComponent(travelerName);
+            }
+        }
+
+        function chat(travelerName) {
+            alert(`💬 Ouverture de la messagerie avec ${travelerName}... (Fonctionnalité bientôt disponible)`);
+            // window.location.href = 'chat.html?with=' + encodeURIComponent(travelerName);
+        }
+
+        // Filtres (simulation)
+        document.querySelectorAll('#filterFrom, #filterTo, #filterDate, #filterWeight').forEach(element => {
+            element.addEventListener('change', function() {
+                console.log('Filtres appliqués');
+                // Ici on ajouterait la logique de filtrage réelle
+            });
+        });
+    </script>
+</body>
+</html>

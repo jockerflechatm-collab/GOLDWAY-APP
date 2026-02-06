@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Préparer mon colis - GoldWay</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --gold: #FFD700;
+            --dark-blue: #1a1a2e;
+            --light-gold: #FFE55C;
+            --white: #ffffff;
+            --light-gray: #f5f5f5;
+            --success: #00C851;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, var(--dark-blue) 0%, #2d2d44 100%);
+            color: var(--white);
+            min-height: 100vh;
+            padding: 2rem 1rem;
+        }
+        .container { max-width: 700px; margin: 0 auto; }
+        .header { text-align: center; margin-bottom: 2rem; }
+        .header h1 { font-size: 2rem; color: var(--gold); margin-bottom: 0.5rem; }
+        
+        .warning-box {
+            background: rgba(255, 215, 0, 0.1);
+            border: 2px solid var(--gold);
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        .warning-box h3 {
+            color: var(--gold);
+            margin-bottom: 0.5rem;
+        }
+        
+        .steps {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 215, 0, 0.3);
+            border-radius: 20px;
+            padding: 2rem;
+        }
+        
+        .step {
+            margin-bottom: 3rem;
+            padding-bottom: 2rem;
+            border-bottom: 1px solid rgba(255, 215, 0, 0.2);
+        }
+        .step:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+        }
+        
+        .step-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+        .step-number {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: var(--gold);
+            color: var(--dark-blue);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+        .step-title {
+            font-size: 1.5rem;
+            color: var(--gold);
+            font-weight: 600;
+        }
+        .step-desc {
+            color: var(--light-gray);
+            margin-bottom: 1rem;
+            line-height: 1.6;
+        }
+        
+        .upload-area {
+            border: 3px dashed rgba(255, 215, 0, 0.3);
+            border-radius: 15px;
+            padding: 2rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: rgba(0, 0, 0, 0.2);
+        }
+        .upload-area:hover {
+            border-color: var(--gold);
+            background: rgba(255, 215, 0, 0.05);
+        }
+        .upload-area.active {
+            border-color: var(--success);
+            background: rgba(0, 200, 81, 0.1);
+        }
+        .upload-icon {
+            font-size: 3rem;
+            margin-bottom: 0.5rem;
+        }
+        .upload-text {
+            font-size: 1.1rem;
+            color: var(--gold);
+            margin-bottom: 0.3rem;
+        }
+        .upload-hint {
+            font-size: 0.9rem;
+            color: var(--light-gray);
+        }
+        
+        .preview-area {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+        .preview-item {
+            position: relative;
+            border-radius: 10px;
+            overflow: hidden;
+            aspect-ratio: 1;
+        }
+        .preview-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .preview-remove {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background: rgba(255, 0, 0, 0.8);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            cursor: pointer;
+            font-size: 1.2rem;
+        }
+        
+        .btn-primary {
+            width: 100%;
+            background: var(--gold);
+            color: var(--dark-blue);
+            border: none;
+            padding: 1.2rem 2rem;
+            border-radius: 30px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 2rem;
+        }
+        .btn-primary:hover {
+            background: var(--light-gold);
+            transform: scale(1.02);
+        }
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        input[type="file"] {
+            display: none;
+        }
+        
+        @media (max-width: 768px) {
+            .preview-area { grid-template-columns: repeat(2, 1fr); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📸 Préparer mon colis</h1>
+            <p>Photos obligatoires pour votre protection</p>
+        </div>
+
+        <div class="warning-box">
+            <h3>⚠️ IMPORTANT - Protection juridique</h3>
+            <p style="color: var(--light-gray); line-height: 1.6;">
+                Les photos avant et après emballage servent de <strong style="color: var(--gold);">preuve en cas de litige</strong>. 
+                Elles protègent à la fois l'expéditeur et le voyageur. Ces photos peuvent être utilisées en justice si nécessaire.
+            </p>
+        </div>
+
+        <div class="steps">
+            <!-- Étape 1 -->
+            <div class="step">
+                <div class="step-header">
+                    <div class="step-number">1</div>
+                    <div class="step-title">Contenu ouvert</div>
+                </div>
+                <div class="step-desc">
+                    Photographiez le <strong style="color: var(--gold);">contenu de votre colis AVANT de l'emballer</strong>. 
+                    Montrez clairement tous les articles que vous envoyez. Cela prouve ce qui était dans le colis au départ.
+                </div>
+                
+                <div class="upload-area" id="uploadArea1" onclick="document.getElementById('fileInput1').click()">
+                    <div class="upload-icon">📷</div>
+                    <div class="upload-text">Prendre une photo</div>
+                    <div class="upload-hint">ou cliquer pour choisir</div>
+                </div>
+                <input type="file" id="fileInput1" accept="image/*" capture="camera" onchange="handleFileSelect(event, 1)">
+                
+                <div class="preview-area" id="preview1"></div>
+            </div>
+
+            <!-- Étape 2 -->
+            <div class="step">
+                <div class="step-header">
+                    <div class="step-number">2</div>
+                    <div class="step-title">Colis emballé</div>
+                </div>
+                <div class="step-desc">
+                    Emballez soigneusement votre colis, puis photographiez-le <strong style="color: var(--gold);">fermé et étiqueté</strong>. 
+                    Cette photo montre l'état du colis au moment de l'envoi et confirme qu'il était bien emballé.
+                </div>
+                
+                <div class="upload-area" id="uploadArea2" onclick="document.getElementById('fileInput2').click()">
+                    <div class="upload-icon">📦</div>
+                    <div class="upload-text">Photographier le colis fermé</div>
+                    <div class="upload-hint">avec l'étiquette GoldWay visible</div>
+                </div>
+                <input type="file" id="fileInput2" accept="image/*" capture="camera" onchange="handleFileSelect(event, 2)">
+                
+                <div class="preview-area" id="preview2"></div>
+            </div>
+
+            <button class="btn-primary" id="submitBtn" onclick="submitPhotos()" disabled>
+                Continuer vers le paiement ➜
+            </button>
+        </div>
+    </div>
+
+    <script>
+        let photos = {
+            before: [],
+            after: []
+        };
+
+        function handleFileSelect(event, step) {
+            const files = event.target.files;
+            if (files.length === 0) return;
+
+            const file = files[0];
+            const reader = new FileReader();
+
+            reader.onload = function(e) {
+                const photoData = {
+                    data: e.target.result,
+                    timestamp: new Date().toISOString(),
+                    name: file.name
+                };
+
+                if (step === 1) {
+                    photos.before.push(photoData);
+                    displayPreview(1);
+                    document.getElementById('uploadArea1').classList.add('active');
+                } else {
+                    photos.after.push(photoData);
+                    displayPreview(2);
+                    document.getElementById('uploadArea2').classList.add('active');
+                }
+
+                checkCompletion();
+            };
+
+            reader.readAsDataURL(file);
+        }
+
+        function displayPreview(step) {
+            const previewArea = document.getElementById('preview' + step);
+            const photoArray = step === 1 ? photos.before : photos.after;
+            
+            previewArea.innerHTML = '';
+            
+            photoArray.forEach((photo, index) => {
+                const div = document.createElement('div');
+                div.className = 'preview-item';
+                div.innerHTML = `
+                    <img src="${photo.data}" alt="Photo ${index + 1}">
+                    <button class="preview-remove" onclick="removePhoto(${step}, ${index})">×</button>
+                `;
+                previewArea.appendChild(div);
+            });
+        }
+
+        function removePhoto(step, index) {
+            if (step === 1) {
+                photos.before.splice(index, 1);
+                displayPreview(1);
+                if (photos.before.length === 0) {
+                    document.getElementById('uploadArea1').classList.remove('active');
+                }
+            } else {
+                photos.after.splice(index, 1);
+                displayPreview(2);
+                if (photos.after.length === 0) {
+                    document.getElementById('uploadArea2').classList.remove('active');
+                }
+            }
+            checkCompletion();
+        }
+
+        function checkCompletion() {
+            const submitBtn = document.getElementById('submitBtn');
+            if (photos.before.length > 0 && photos.after.length > 0) {
+                submitBtn.disabled = false;
+            } else {
+                submitBtn.disabled = true;
+            }
+        }
+
+        function submitPhotos() {
+            // Générer un code unique pour ce colis
+            const code = generateParcelCode();
+            
+            // Sauvegarder les photos dans localStorage
+            const parcelData = {
+                code: code,
+                photos: photos,
+                createdAt: new Date().toISOString(),
+                status: 'photos_uploaded'
+            };
+            
+            localStorage.setItem('current_parcel', JSON.stringify(parcelData));
+            
+            // Afficher le code et rediriger
+            alert(`✅ Photos enregistrées !\n\nVotre code de suivi :\n${code}\n\nConservez-le précieusement !`);
+            
+            // Rediriger vers page de paiement
+            window.location.href = 'payment.html?code=' + code;
+        }
+
+        function generateParcelCode() {
+            const year = new Date().getFullYear();
+            const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+            let code = '';
+            for (let i = 0; i < 5; i++) {
+                code += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            return `GW-${year}-${code}`;
+        }
+    </script>
+</body>
+</html>

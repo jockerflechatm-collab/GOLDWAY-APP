@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Suivi du colis - GoldWay</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --gold: #FFD700;
+            --dark-blue: #1a1a2e;
+            --light-gold: #FFE55C;
+            --white: #ffffff;
+            --light-gray: #f5f5f5;
+            --success: #00C851;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, var(--dark-blue) 0%, #2d2d44 100%);
+            color: var(--white);
+            min-height: 100vh;
+            padding: 2rem 1rem;
+        }
+        .container { max-width: 800px; margin: 0 auto; }
+        .header { text-align: center; margin-bottom: 2rem; }
+        .header h1 { font-size: 2rem; color: var(--gold); margin-bottom: 0.5rem; }
+        
+        .tracking-header {
+            background: rgba(255, 215, 0, 0.1);
+            border: 2px solid var(--gold);
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+        .parcel-code {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--gold);
+            margin-bottom: 0.5rem;
+        }
+        .route {
+            font-size: 1.2rem;
+            margin: 1rem 0;
+        }
+        .status-badge {
+            display: inline-block;
+            padding: 0.5rem 1.5rem;
+            border-radius: 25px;
+            font-weight: 600;
+            margin-top: 1rem;
+            background: rgba(0, 200, 81, 0.2);
+            border: 2px solid var(--success);
+            color: var(--success);
+        }
+        
+        .progress-bar {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            height: 8px;
+            margin: 2rem 0;
+            overflow: hidden;
+        }
+        .progress-fill {
+            background: var(--gold);
+            height: 100%;
+            transition: width 1s ease;
+        }
+        
+        .timeline {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 215, 0, 0.3);
+            border-radius: 20px;
+            padding: 2rem;
+        }
+        
+        .timeline-item {
+            display: flex;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+            position: relative;
+        }
+        .timeline-item:last-child {
+            margin-bottom: 0;
+        }
+        .timeline-item:not(:last-child)::before {
+            content: '';
+            position: absolute;
+            left: 24px;
+            top: 50px;
+            width: 2px;
+            height: calc(100% - 30px);
+            background: rgba(255, 215, 0, 0.3);
+        }
+        
+        .timeline-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: var(--gold);
+            color: var(--dark-blue);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            flex-shrink: 0;
+            position: relative;
+            z-index: 1;
+        }
+        .timeline-icon.completed {
+            background: var(--success);
+            color: white;
+        }
+        
+        .timeline-content {
+            flex: 1;
+            padding-top: 0.5rem;
+        }
+        .timeline-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--gold);
+            margin-bottom: 0.3rem;
+        }
+        .timeline-time {
+            font-size: 0.9rem;
+            color: var(--light-gray);
+            margin-bottom: 0.5rem;
+        }
+        .timeline-desc {
+            color: var(--light-gray);
+            line-height: 1.6;
+        }
+        
+        .photos-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 0.8rem;
+            margin-top: 1rem;
+        }
+        .photo-item {
+            aspect-ratio: 1;
+            border-radius: 10px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+        .photo-item:hover {
+            transform: scale(1.05);
+        }
+        .photo-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+        .info-card {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 215, 0, 0.2);
+            border-radius: 15px;
+            padding: 1.5rem;
+        }
+        .info-label {
+            font-size: 0.85rem;
+            color: var(--light-gray);
+            margin-bottom: 0.5rem;
+        }
+        .info-value {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--white);
+        }
+        
+        .lightbox {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 1000;
+            padding: 2rem;
+        }
+        .lightbox.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .lightbox img {
+            max-width: 90%;
+            max-height: 90%;
+            border-radius: 10px;
+        }
+        .lightbox-close {
+            position: absolute;
+            top: 2rem;
+            right: 2rem;
+            background: var(--gold);
+            color: var(--dark-blue);
+            border: none;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            font-size: 2rem;
+            cursor: pointer;
+        }
+        
+        @media (max-width: 768px) {
+            .timeline-item { gap: 1rem; }
+            .timeline-icon { width: 40px; height: 40px; font-size: 1.2rem; }
+            .photos-grid { grid-template-columns: repeat(3, 1fr); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📦 Suivi de colis</h1>
+            <p>Tracking en temps réel</p>
+        </div>
+
+        <!-- Header du colis -->
+        <div class="tracking-header">
+            <div class="parcel-code">GW-2025-A4B7K</div>
+            <div class="route">
+                🇫🇷 Paris 18e → 🇲🇱 Bamako, Mali
+            </div>
+            <div class="status-badge" id="statusBadge">
+                ✅ Livré
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressBar" style="width: 100%;"></div>
+            </div>
+        </div>
+
+        <!-- Informations colis -->
+        <div class="info-grid">
+            <div class="info-card">
+                <div class="info-label">📦 Poids</div>
+                <div class="info-value">5 kg</div>
+            </div>
+            <div class="info-card">
+                <div class="info-label">💰 Prix total</div>
+                <div class="info-value">50€</div>
+            </div>
+            <div class="info-card">
+                <div class="info-label">✈️ Voyageur</div>
+                <div class="info-value">Mamadou D. ⭐⭐⭐⭐⭐</div>
+            </div>
+            <div class="info-card">
+                <div class="info-label">📅 Date d'envoi</div>
+                <div class="info-value">5 février 2025</div>
+            </div>
+        </div>
+
+        <!-- Timeline -->
+        <div class="timeline" style="margin-top: 2rem;">
+            <h2 style="color: var(--gold); margin-bottom: 2rem; text-align: center;">
+                📊 Historique complet
+            </h2>
+
+            <!-- Étape 1 : Colis préparé -->
+            <div class="timeline-item">
+                <div class="timeline-icon completed">✅</div>
+                <div class="timeline-content">
+                    <div class="timeline-title">Colis préparé</div>
+                    <div class="timeline-time">5 février 2025, 10:30</div>
+                    <div class="timeline-desc">
+                        Photos avant et après emballage enregistrées
+                    </div>
+                    <div class="photos-grid">
+                        <div class="photo-item" onclick="openLightbox('https://via.placeholder.com/300?text=Photo+1')">
+                            <img src="https://via.placeholder.com/150?text=Contenu+ouvert" alt="Photo 1">
+                        </div>
+                        <div class="photo-item" onclick="openLightbox('https://via.placeholder.com/300?text=Photo+2')">
+                            <img src="https://via.placeholder.com/150?text=Colis+emballé" alt="Photo 2">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Étape 2 : RDV Expéditeur-Voyageur -->
+            <div class="timeline-item">
+                <div class="timeline-icon completed">🤝</div>
+                <div class="timeline-content">
+                    <div class="timeline-title">Remis au voyageur</div>
+                    <div class="timeline-time">5 février 2025, 15:00</div>
+                    <div class="timeline-desc">
+                        RDV avec Mamadou D. à Métro Barbès, Paris 18e<br>
+                        📍 Géolocalisation : 48.8915° N, 2.3498° E
+                    </div>
+                    <div class="photos-grid">
+                        <div class="photo-item" onclick="openLightbox('https://via.placeholder.com/300?text=Photo+3')">
+                            <img src="https://via.placeholder.com/150?text=Colis+remis" alt="Photo 3">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Étape 3 : En transit -->
+            <div class="timeline-item">
+                <div class="timeline-icon completed">✈️</div>
+                <div class="timeline-content">
+                    <div class="timeline-title">Vol en cours</div>
+                    <div class="timeline-time">6 février 2025, 07:30</div>
+                    <div class="timeline-desc">
+                        Vol Air France AF778 - CDG Terminal 2E → Bamako-Sénou<br>
+                        Durée estimée : 5h30
+                    </div>
+                </div>
+            </div>
+
+            <!-- Étape 4 : Arrivée -->
+            <div class="timeline-item">
+                <div class="timeline-icon completed">🛬</div>
+                <div class="timeline-content">
+                    <div class="timeline-title">Arrivée à destination</div>
+                    <div class="timeline-time">6 février 2025, 13:00</div>
+                    <div class="timeline-desc">
+                        Atterrissage à Bamako-Sénou<br>
+                        Contact destinataire en cours
+                    </div>
+                </div>
+            </div>
+
+            <!-- Étape 5 : Livraison -->
+            <div class="timeline-item">
+                <div class="timeline-icon completed">🎉</div>
+                <div class="timeline-content">
+                    <div class="timeline-title">Colis livré</div>
+                    <div class="timeline-time">6 février 2025, 15:30</div>
+                    <div class="timeline-desc">
+                        Remis à Amadou B. à Station Total Hippodrome, Bamako<br>
+                        📍 Géolocalisation : 12.6392° N, 8.0029° W<br>
+                        <br>
+                        ✅ Code vérifié : GW-2025-A4B7K<br>
+                        ✅ QR code scanné<br>
+                        ✅ Photo prise<br>
+                        ✅ Signature obtenue
+                    </div>
+                    <div class="photos-grid">
+                        <div class="photo-item" onclick="openLightbox('https://via.placeholder.com/300?text=Photo+4')">
+                            <img src="https://via.placeholder.com/150?text=Destinataire" alt="Photo 4">
+                        </div>
+                        <div class="photo-item" onclick="openLightbox('https://via.placeholder.com/300?text=Photo+5')">
+                            <img src="https://via.placeholder.com/150?text=Signature" alt="Photo 5">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Étape 6 : Paiement -->
+            <div class="timeline-item">
+                <div class="timeline-icon completed">💰</div>
+                <div class="timeline-content">
+                    <div class="timeline-title">Paiement libéré</div>
+                    <div class="timeline-time">7 février 2025, 10:00</div>
+                    <div class="timeline-desc">
+                        Paiement de 35€ (70%) viré au voyageur<br>
+                        Commission GoldWay : 15€ (30%)
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Boutons d'action -->
+        <div style="margin-top: 2rem; display: flex; gap: 1rem;">
+            <button style="flex: 1; padding: 1rem; border-radius: 25px; background: transparent; border: 2px solid var(--gold); color: var(--gold); font-weight: 600; cursor: pointer;" onclick="window.print()">
+                🖨️ Imprimer
+            </button>
+            <button style="flex: 1; padding: 1rem; border-radius: 25px; background: var(--gold); border: none; color: var(--dark-blue); font-weight: 600; cursor: pointer;" onclick="downloadProof()">
+                📥 Télécharger preuve
+            </button>
+        </div>
+    </div>
+
+    <!-- Lightbox pour agrandir les photos -->
+    <div class="lightbox" id="lightbox" onclick="closeLightbox()">
+        <button class="lightbox-close">×</button>
+        <img id="lightboxImg" src="" alt="Photo agrandie">
+    </div>
+
+    <script>
+        function openLightbox(imgSrc) {
+            document.getElementById('lightbox').classList.add('active');
+            document.getElementById('lightboxImg').src = imgSrc;
+        }
+
+        function closeLightbox() {
+            document.getElementById('lightbox').classList.remove('active');
+        }
+
+        function downloadProof() {
+            alert('📥 Génération du PDF de preuve de livraison...\n\nContient :\n• Toutes les photos\n• Timeline complète\n• Signatures\n• Géolocalisation');
+        }
+
+        // Animation de la barre de progression au chargement
+        window.addEventListener('load', function() {
+            setTimeout(() => {
+                document.getElementById('progressBar').style.width = '100%';
+            }, 500);
+        });
+    </script>
+</body>
+</html>

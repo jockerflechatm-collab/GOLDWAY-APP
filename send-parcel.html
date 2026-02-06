@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Envoyer un colis - GoldWay</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --gold: #FFD700;
+            --dark-blue: #1a1a2e;
+            --light-gold: #FFE55C;
+            --white: #ffffff;
+            --light-gray: #f5f5f5;
+            --success: #00C851;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, var(--dark-blue) 0%, #2d2d44 100%);
+            color: var(--white);
+            min-height: 100vh;
+            padding: 2rem 1rem;
+        }
+
+        .container {
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            color: var(--gold);
+            margin-bottom: 0.5rem;
+        }
+
+        .direction-selector {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .direction-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(255, 215, 0, 0.3);
+            border-radius: 15px;
+            padding: 1.5rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .direction-card:hover {
+            border-color: var(--gold);
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .direction-card.selected {
+            border-color: var(--gold);
+            background: rgba(255, 215, 0, 0.1);
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.3);
+        }
+
+        .direction-icon {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .direction-title {
+            font-weight: 600;
+            color: var(--gold);
+            margin-bottom: 0.3rem;
+        }
+
+        .direction-price {
+            font-size: 1.2rem;
+            color: var(--light-gold);
+            font-weight: bold;
+        }
+
+        .form-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 215, 0, 0.3);
+            border-radius: 20px;
+            padding: 2rem;
+        }
+
+        .form-section {
+            margin-bottom: 2rem;
+            padding-bottom: 2rem;
+            border-bottom: 1px solid rgba(255, 215, 0, 0.2);
+        }
+
+        .form-section:last-child {
+            border-bottom: none;
+        }
+
+        .section-title {
+            font-size: 1.3rem;
+            color: var(--gold);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--gold);
+            font-weight: 500;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 0.8rem;
+            border: 2px solid rgba(255, 215, 0, 0.3);
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--white);
+            font-size: 1rem;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--gold);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .price-calculator {
+            background: rgba(255, 215, 0, 0.1);
+            border: 2px solid var(--gold);
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .price-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.5rem 0;
+        }
+
+        .price-row.total {
+            border-top: 2px solid var(--gold);
+            margin-top: 1rem;
+            padding-top: 1rem;
+            font-size: 1.3rem;
+            font-weight: bold;
+        }
+
+        .price-label {
+            color: var(--light-gray);
+        }
+
+        .price-value {
+            color: var(--gold);
+            font-weight: 600;
+        }
+
+        .content-checklist {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 0.5rem;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .checkbox-item input[type="checkbox"] {
+            width: auto;
+        }
+
+        .checkbox-item label {
+            margin: 0;
+            font-weight: normal;
+            color: var(--light-gray);
+        }
+
+        .service-options {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .service-option {
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(255, 215, 0, 0.2);
+            border-radius: 10px;
+            padding: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .service-option:hover {
+            border-color: var(--gold);
+        }
+
+        .service-option.selected {
+            border-color: var(--gold);
+            background: rgba(255, 215, 0, 0.1);
+        }
+
+        .service-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .service-name {
+            font-weight: 600;
+            color: var(--gold);
+        }
+
+        .service-price {
+            color: var(--light-gold);
+            font-weight: bold;
+        }
+
+        .service-features {
+            font-size: 0.9rem;
+            color: var(--light-gray);
+        }
+
+        .btn-primary {
+            width: 100%;
+            background: var(--gold);
+            color: var(--dark-blue);
+            border: none;
+            padding: 1.2rem 2rem;
+            border-radius: 30px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary:hover {
+            background: var(--light-gold);
+            transform: scale(1.02);
+        }
+
+        .warning-box {
+            background: rgba(255, 165, 0, 0.1);
+            border: 2px solid orange;
+            border-radius: 10px;
+            padding: 1rem;
+            margin: 1rem 0;
+        }
+
+        .warning-box strong {
+            color: orange;
+        }
+
+        @media (max-width: 768px) {
+            .direction-selector {
+                grid-template-columns: 1fr;
+            }
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📦 Envoyer un colis</h1>
+            <p>Livraison à domicile incluse</p>
+        </div>
+
+        <!-- Sélection de direction -->
+        <div class="direction-selector">
+            <div class="direction-card selected" onclick="selectDirection('FR-ML')">
+                <div class="direction-icon">🇫🇷 ➡️ 🇲🇱</div>
+                <div class="direction-title">France → Mali</div>
+                <div class="direction-price">10€/kg</div>
+                <small style="color: var(--light-gray);">7000 FCFA/kg</small>
+            </div>
+            <div class="direction-card" onclick="selectDirection('ML-FR')">
+                <div class="direction-icon">🇲🇱 ➡️ 🇫🇷</div>
+                <div class="direction-title">Mali → France</div>
+                <div class="direction-price">7000 FCFA/kg</div>
+                <small style="color: var(--light-gray);">10€/kg</small>
+            </div>
+        </div>
+
+        <form class="form-card" id="parcel-form">
+            <!-- Informations trajet -->
+            <div class="form-section">
+                <div class="section-title">
+                    <span>📍</span> Trajet
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Ville de départ *</label>
+                        <select id="cityFrom" required>
+                            <option value="Paris">🇫🇷 Paris, France</option>
+                            <option value="Marseille">🇫🇷 Marseille, France</option>
+                            <option value="Lyon">🇫🇷 Lyon, France</option>
+                            <option value="Lille">🇫🇷 Lille, France</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Ville d'arrivée *</label>
+                        <select id="cityTo" required>
+                            <option value="Bamako">🇲🇱 Bamako, Mali</option>
+                            <option value="Dakar">🇸🇳 Dakar, Sénégal</option>
+                            <option value="Abidjan">🇨🇮 Abidjan, Côte d'Ivoire</option>
+                            <option value="Ouagadougou">🇧🇫 Ouagadougou, Burkina Faso</option>
+                            <option value="Yaounde">🇨🇲 Yaoundé, Cameroun</option>
+                            <option value="Kinshasa">🇨🇩 Kinshasa, RD Congo</option>
+                            <option value="Brazzaville">🇨🇬 Brazzaville, Congo</option>
+                            <option value="Niamey">🇳🇪 Niamey, Niger</option>
+                            <option value="Nouakchott">🇲🇷 Nouakchott, Mauritanie</option>
+                            <option value="Banjul">🇬🇲 Banjul, Gambie</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Date souhaitée d'envoi *</label>
+                    <input type="date" id="sendDate" required>
+                </div>
+            </div>
+
+            <!-- Informations colis -->
+            <div class="form-section">
+                <div class="section-title">
+                    <span>📦</span> Votre colis
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Poids (kg) *</label>
+                        <input type="number" id="weight" min="0.5" step="0.5" value="5" required oninput="calculatePrice()">
+                    </div>
+                    <div class="form-group">
+                        <label>Valeur estimée (€) *</label>
+                        <input type="number" id="value" min="0" value="50" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Que contient votre colis ? * (cochez tout ce qui correspond)</label>
+                    <div class="content-checklist">
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="content-clothes" name="content">
+                            <label for="content-clothes">👕 Vêtements</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="content-food" name="content">
+                            <label for="content-food">🍽️ Nourriture</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="content-cosmetics" name="content">
+                            <label for="content-cosmetics">💄 Cosmétiques</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="content-electronics" name="content">
+                            <label for="content-electronics">📱 Électronique</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="content-medicine" name="content">
+                            <label for="content-medicine">💊 Médicaments</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="content-documents" name="content">
+                            <label for="content-documents">📄 Documents</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="content-jewelry" name="content">
+                            <label for="content-jewelry">💍 Bijoux</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="content-other" name="content">
+                            <label for="content-other">📦 Autre</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Description détaillée *</label>
+                    <textarea id="description" placeholder="Ex: 3 pantalons, 5 t-shirts, 2 paires de chaussures..."></textarea>
+                </div>
+
+                <div class="warning-box">
+                    <strong>⚠️ STRICTEMENT INTERDIT :</strong> Armes, drogues, produits périssables (viande, poisson), argent liquide > 500€, contrefaçons
+                </div>
+            </div>
+
+            <!-- Type de service -->
+            <div class="form-section">
+                <div class="section-title">
+                    <span>⚡</span> Type de service
+                </div>
+                <div class="service-options">
+                    <div class="service-option selected" onclick="selectService('standard', 10)">
+                        <input type="radio" name="service" value="standard" checked hidden>
+                        <div class="service-header">
+                            <span class="service-name">📦 Standard</span>
+                            <span class="service-price">10€/kg</span>
+                        </div>
+                        <div class="service-features">
+                            ✅ Livraison 3-5 jours • Assurance 50€ • Suivi basique
+                        </div>
+                    </div>
+
+                    <div class="service-option" onclick="selectService('express', 13)">
+                        <input type="radio" name="service" value="express" hidden>
+                        <div class="service-header">
+                            <span class="service-name">⚡ Express</span>
+                            <span class="service-price">13€/kg (+3€)</span>
+                        </div>
+                        <div class="service-features">
+                            ✅ Livraison 24h garanti • Assurance 200€ • SMS temps réel
+                        </div>
+                    </div>
+
+                    <div class="service-option" onclick="selectService('vip', 15)">
+                        <input type="radio" name="service" value="vip" hidden>
+                        <div class="service-header">
+                            <span class="service-name">👑 VIP</span>
+                            <span class="service-price">15€/kg (+5€)</span>
+                        </div>
+                        <div class="service-features">
+                            ✅ Livraison 12h • Assurance 500€ • Suivi GPS • Agent dédié
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Adresses -->
+            <div class="form-section">
+                <div class="section-title">
+                    <span>🏠</span> Collecte (départ)
+                </div>
+                <div class="form-group">
+                    <label>Adresse complète *</label>
+                    <input type="text" id="pickupAddress" placeholder="15 rue de la République" required>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Code postal *</label>
+                        <input type="text" id="pickupZip" placeholder="75018" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Téléphone *</label>
+                        <input type="tel" id="pickupPhone" placeholder="+33 6 12 34 56 78" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Meilleur moment pour la collecte</label>
+                    <select id="pickupTime">
+                        <option value="morning">Matin (8h-12h)</option>
+                        <option value="afternoon">Après-midi (14h-18h)</option>
+                        <option value="evening">Soir (18h-20h)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <div class="section-title">
+                    <span>📍</span> Livraison (arrivée)
+                </div>
+                <div class="form-group">
+                    <label>Nom du destinataire *</label>
+                    <input type="text" id="recipientName" required>
+                </div>
+                <div class="form-group">
+                    <label>Adresse complète *</label>
+                    <input type="text" id="deliveryAddress" placeholder="Hippodrome, près de..." required>
+                </div>
+                <div class="form-group">
+                    <label>Téléphone destinataire *</label>
+                    <input type="tel" id="deliveryPhone" placeholder="+223 XX XX XX XX" required>
+                </div>
+                <div class="form-group">
+                    <label>Instructions spéciales</label>
+                    <textarea id="deliveryInstructions" placeholder="Code porte, étage, point de repère..."></textarea>
+                </div>
+            </div>
+
+            <!-- Calculateur de prix -->
+            <div class="price-calculator">
+                <h3 style="color: var(--gold); margin-bottom: 1rem;">💰 Récapitulatif des frais</h3>
+                <div class="price-row">
+                    <span class="price-label">Poids:</span>
+                    <span class="price-value" id="displayWeight">5 kg</span>
+                </div>
+                <div class="price-row">
+                    <span class="price-label">Prix par kg:</span>
+                    <span class="price-value" id="displayPricePerKg">10€/kg</span>
+                </div>
+                <div class="price-row">
+                    <span class="price-label">Service:</span>
+                    <span class="price-value" id="displayService">Standard</span>
+                </div>
+                <div class="price-row">
+                    <span class="price-label">Livraison à domicile:</span>
+                    <span class="price-value">✅ Incluse</span>
+                </div>
+                <div class="price-row total">
+                    <span class="price-label">TOTAL:</span>
+                    <span class="price-value">
+                        <span id="totalEur">50€</span> / 
+                        <span id="totalFcfa">35 000 FCFA</span>
+                    </span>
+                </div>
+                <small style="color: var(--light-gray); display: block; margin-top: 1rem;">
+                    💡 Le voyageur reçoit 70% du prix (7€/kg), GoldWay conserve 30% pour assurer la collecte et livraison
+                </small>
+            </div>
+
+            <button type="submit" class="btn-primary">Publier ma demande 🚀</button>
+        </form>
+    </div>
+
+    <script>
+        let currentDirection = 'FR-ML';
+        let currentPricePerKg = 10;
+        let eurToFcfa = 656; // Taux de change approximatif
+
+        // Définir la date minimum à aujourd'hui
+        document.getElementById('sendDate').min = new Date().toISOString().split('T')[0];
+
+        function selectDirection(direction) {
+            currentDirection = direction;
+            document.querySelectorAll('.direction-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+            event.currentTarget.classList.add('selected');
+
+            if (direction === 'FR-ML') {
+                document.getElementById('cityFrom').value = 'Paris';
+                document.getElementById('cityTo').value = 'Bamako';
+            } else {
+                document.getElementById('cityFrom').value = 'Bamako';
+                document.getElementById('cityTo').value = 'Paris';
+            }
+            calculatePrice();
+        }
+
+        function selectService(service, pricePerKg) {
+            currentPricePerKg = pricePerKg;
+            document.querySelectorAll('.service-option').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            event.currentTarget.classList.add('selected');
+            
+            const serviceNames = {
+                'standard': 'Standard',
+                'express': 'Express',
+                'vip': 'VIP'
+            };
+            document.getElementById('displayService').textContent = serviceNames[service];
+            calculatePrice();
+        }
+
+        function calculatePrice() {
+            const weight = parseFloat(document.getElementById('weight').value) || 0;
+            const totalEur = weight * currentPricePerKg;
+            const totalFcfa = Math.round(totalEur * eurToFcfa);
+
+            document.getElementById('displayWeight').textContent = weight + ' kg';
+            document.getElementById('displayPricePerKg').textContent = currentPricePerKg + '€/kg';
+            document.getElementById('totalEur').textContent = totalEur.toFixed(2) + '€';
+            document.getElementById('totalFcfa').textContent = totalFcfa.toLocaleString('fr-FR') + ' FCFA';
+        }
+
+        document.getElementById('parcel-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Vérifier qu'au moins un contenu est coché
+            const contentChecked = document.querySelectorAll('input[name="content"]:checked');
+            if (contentChecked.length === 0) {
+                alert('❌ Veuillez cocher au moins un type de contenu');
+                return;
+            }
+
+            // Collecter les données
+            const formData = {
+                direction: currentDirection,
+                cityFrom: document.getElementById('cityFrom').value,
+                cityTo: document.getElementById('cityTo').value,
+                sendDate: document.getElementById('sendDate').value,
+                weight: document.getElementById('weight').value,
+                value: document.getElementById('value').value,
+                service: document.querySelector('input[name="service"]:checked').value,
+                pricePerKg: currentPricePerKg,
+                totalPrice: (parseFloat(document.getElementById('weight').value) * currentPricePerKg).toFixed(2),
+                pickupAddress: document.getElementById('pickupAddress').value,
+                deliveryAddress: document.getElementById('deliveryAddress').value,
+                recipientName: document.getElementById('recipientName').value,
+                createdAt: new Date().toISOString()
+            };
+
+            // Sauvegarder dans localStorage
+            const parcels = JSON.parse(localStorage.getItem('goldway_parcels') || '[]');
+            formData.id = 'parcel_' + Date.now();
+            parcels.push(formData);
+            localStorage.setItem('goldway_parcels', JSON.stringify(parcels));
+
+            alert('✅ Votre demande a été publiée ! Les voyageurs disponibles vont la voir.');
+            window.location.href = 'search-travelers.html?parcelId=' + formData.id;
+        });
+
+        // Calculer le prix au chargement
+        calculatePrice();
+    </script>
+</body>
+</html>

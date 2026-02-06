@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Confirmer la remise - GoldWay</title>
+    <script src="https://unpkg.com/html5-qrcode"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --gold: #FFD700;
+            --dark-blue: #1a1a2e;
+            --light-gold: #FFE55C;
+            --white: #ffffff;
+            --light-gray: #f5f5f5;
+            --success: #00C851;
+            --error: #ff4444;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, var(--dark-blue) 0%, #2d2d44 100%);
+            color: var(--white);
+            min-height: 100vh;
+            padding: 2rem 1rem;
+        }
+        .container { max-width: 700px; margin: 0 auto; }
+        .header { text-align: center; margin-bottom: 2rem; }
+        .header h1 { font-size: 2rem; color: var(--gold); margin-bottom: 0.5rem; }
+        
+        .info-box {
+            background: rgba(255, 215, 0, 0.1);
+            border: 2px solid var(--gold);
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        .parcel-code {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--gold);
+            text-align: center;
+            margin: 1rem 0;
+        }
+        
+        .steps-container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 215, 0, 0.3);
+            border-radius: 20px;
+            padding: 2rem;
+        }
+        
+        .step {
+            margin-bottom: 2rem;
+            padding-bottom: 2rem;
+            border-bottom: 1px solid rgba(255, 215, 0, 0.2);
+        }
+        .step:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+        }
+        .step.completed {
+            opacity: 0.6;
+        }
+        .step.completed .step-header::before {
+            content: '✅ ';
+        }
+        
+        .step-header {
+            font-size: 1.3rem;
+            color: var(--gold);
+            margin-bottom: 1rem;
+            font-weight: 600;
+        }
+        
+        .input-group {
+            margin-bottom: 1rem;
+        }
+        .input-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--light-gray);
+        }
+        .input-group input {
+            width: 100%;
+            padding: 0.8rem;
+            border: 2px solid rgba(255, 215, 0, 0.3);
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--white);
+            font-size: 1.1rem;
+            text-align: center;
+            font-weight: 600;
+        }
+        .input-group input:focus {
+            outline: none;
+            border-color: var(--gold);
+        }
+        
+        .btn {
+            width: 100%;
+            padding: 1rem 2rem;
+            border-radius: 25px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 1rem;
+            border: none;
+            margin-top: 1rem;
+        }
+        .btn-primary {
+            background: var(--gold);
+            color: var(--dark-blue);
+        }
+        .btn-secondary {
+            background: transparent;
+            border: 2px solid var(--gold);
+            color: var(--gold);
+        }
+        .btn:hover {
+            transform: scale(1.02);
+        }
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .scanner-container {
+            border: 2px solid var(--gold);
+            border-radius: 15px;
+            overflow: hidden;
+            margin: 1rem 0;
+        }
+        #reader {
+            width: 100%;
+        }
+        
+        .photo-area {
+            border: 3px dashed rgba(255, 215, 0, 0.3);
+            border-radius: 15px;
+            padding: 2rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: rgba(0, 0, 0, 0.2);
+        }
+        .photo-area:hover {
+            border-color: var(--gold);
+        }
+        .photo-area.active {
+            border-color: var(--success);
+            background: rgba(0, 200, 81, 0.1);
+        }
+        .photo-preview {
+            max-width: 100%;
+            border-radius: 10px;
+            margin-top: 1rem;
+        }
+        
+        .signature-pad {
+            border: 2px solid rgba(255, 215, 0, 0.3);
+            border-radius: 15px;
+            background: white;
+            cursor: crosshair;
+            touch-action: none;
+        }
+        
+        .status-message {
+            padding: 1rem;
+            border-radius: 10px;
+            margin: 1rem 0;
+            text-align: center;
+            font-weight: 600;
+        }
+        .status-success {
+            background: rgba(0, 200, 81, 0.2);
+            border: 2px solid var(--success);
+            color: var(--success);
+        }
+        .status-error {
+            background: rgba(255, 68, 68, 0.2);
+            border: 2px solid var(--error);
+            color: var(--error);
+        }
+        
+        input[type="file"] {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📦 Confirmer la remise</h1>
+            <p>Vérification en 4 étapes</p>
+        </div>
+
+        <div class="info-box">
+            <div style="text-align: center; color: var(--light-gray);">
+                Colis en cours de remise
+            </div>
+            <div class="parcel-code" id="parcelCode">GW-2025-A4B7K</div>
+            <div style="text-align: center; color: var(--light-gray); font-size: 0.9rem;">
+                Destinataire : <strong style="color: var(--white);">Amadou B.</strong>
+            </div>
+        </div>
+
+        <div class="steps-container">
+            <!-- Étape 1 : Vérifier le code -->
+            <div class="step" id="step1">
+                <div class="step-header">1️⃣ Vérifier le code</div>
+                <p style="color: var(--light-gray); margin-bottom: 1rem;">
+                    Demandez au destinataire de vous donner son code de retrait
+                </p>
+                
+                <div class="input-group">
+                    <label>Code fourni par le destinataire :</label>
+                    <input 
+                        type="text" 
+                        id="codeInput" 
+                        placeholder="GW-2025-XXXXX"
+                        onkeyup="checkCode()"
+                        style="text-transform: uppercase;">
+                </div>
+                
+                <div id="codeStatus"></div>
+            </div>
+
+            <!-- Étape 2 : Scanner le QR code -->
+            <div class="step" id="step2" style="display: none;">
+                <div class="step-header">2️⃣ Scanner le QR code du colis</div>
+                <p style="color: var(--light-gray); margin-bottom: 1rem;">
+                    Scannez le QR code présent sur l'étiquette du colis
+                </p>
+                
+                <div class="scanner-container" id="scannerContainer" style="display: none;">
+                    <div id="reader"></div>
+                </div>
+                
+                <button class="btn btn-secondary" onclick="startScanner()" id="startScanBtn">
+                    📷 Démarrer le scanner
+                </button>
+                
+                <button class="btn btn-secondary" onclick="skipScan()" style="margin-top: 0.5rem;">
+                    Passer cette étape
+                </button>
+                
+                <div id="scanStatus"></div>
+            </div>
+
+            <!-- Étape 3 : Photo du destinataire -->
+            <div class="step" id="step3" style="display: none;">
+                <div class="step-header">3️⃣ Photo du destinataire</div>
+                <p style="color: var(--light-gray); margin-bottom: 1rem;">
+                    Prenez une photo du destinataire avec le colis
+                </p>
+                
+                <div class="photo-area" id="photoArea" onclick="document.getElementById('photoInput').click()">
+                    <div style="font-size: 3rem;">📸</div>
+                    <div style="font-size: 1.1rem; color: var(--gold); margin-top: 0.5rem;">
+                        Prendre une photo
+                    </div>
+                </div>
+                <input type="file" id="photoInput" accept="image/*" capture="camera" onchange="handlePhoto(event)">
+                
+                <img id="photoPreview" class="photo-preview" style="display: none;">
+            </div>
+
+            <!-- Étape 4 : Signature -->
+            <div class="step" id="step4" style="display: none;">
+                <div class="step-header">4️⃣ Signature du destinataire</div>
+                <p style="color: var(--light-gray); margin-bottom: 1rem;">
+                    Demandez au destinataire de signer avec son doigt
+                </p>
+                
+                <canvas 
+                    id="signaturePad" 
+                    class="signature-pad"
+                    width="600" 
+                    height="200"
+                    style="width: 100%; height: 150px;">
+                </canvas>
+                
+                <button class="btn btn-secondary" onclick="clearSignature()" style="margin-top: 1rem;">
+                    🔄 Effacer
+                </button>
+            </div>
+
+            <!-- Bouton final -->
+            <button class="btn btn-primary" id="confirmBtn" onclick="confirmDelivery()" style="display: none;">
+                ✅ Confirmer la remise du colis
+            </button>
+        </div>
+    </div>
+
+    <script>
+        let currentStep = 1;
+        let verificationData = {
+            code: null,
+            qrScanned: false,
+            photo: null,
+            signature: null,
+            timestamp: null,
+            location: null
+        };
+
+        // Signature pad setup
+        const canvas = document.getElementById('signaturePad');
+        const ctx = canvas.getContext('2d');
+        let isDrawing = false;
+
+        canvas.addEventListener('mousedown', startDrawing);
+        canvas.addEventListener('mousemove', draw);
+        canvas.addEventListener('mouseup', stopDrawing);
+        canvas.addEventListener('touchstart', startDrawing);
+        canvas.addEventListener('touchmove', draw);
+        canvas.addEventListener('touchend', stopDrawing);
+
+        function startDrawing(e) {
+            isDrawing = true;
+            const rect = canvas.getBoundingClientRect();
+            const x = (e.clientX || e.touches[0].clientX) - rect.left;
+            const y = (e.clientY || e.touches[0].clientY) - rect.top;
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+        }
+
+        function draw(e) {
+            if (!isDrawing) return;
+            e.preventDefault();
+            const rect = canvas.getBoundingClientRect();
+            const x = (e.clientX || e.touches[0].clientX) - rect.left;
+            const y = (e.clientY || e.touches[0].clientY) - rect.top;
+            ctx.lineTo(x, y);
+            ctx.strokeStyle = '#000';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            verificationData.signature = canvas.toDataURL();
+        }
+
+        function stopDrawing() {
+            isDrawing = false;
+            checkCompletion();
+        }
+
+        function clearSignature() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            verificationData.signature = null;
+        }
+
+        function checkCode() {
+            const input = document.getElementById('codeInput').value.toUpperCase();
+            const expectedCode = document.getElementById('parcelCode').textContent;
+            
+            if (input.length < 12) return;
+            
+            const statusDiv = document.getElementById('codeStatus');
+            
+            if (input === expectedCode) {
+                statusDiv.innerHTML = '<div class="status-message status-success">✅ Code vérifié ! Le code correspond.</div>';
+                verificationData.code = input;
+                setTimeout(() => {
+                    document.getElementById('step1').classList.add('completed');
+                    document.getElementById('step2').style.display = 'block';
+                    currentStep = 2;
+                }, 1000);
+            } else {
+                statusDiv.innerHTML = '<div class="status-message status-error">❌ Code incorrect ! Vérifiez et réessayez.</div>';
+            }
+        }
+
+        function startScanner() {
+            document.getElementById('scannerContainer').style.display = 'block';
+            document.getElementById('startScanBtn').style.display = 'none';
+            
+            const html5QrCode = new Html5Qrcode("reader");
+            
+            html5QrCode.start(
+                { facingMode: "environment" },
+                { fps: 10, qrbox: 250 },
+                (decodedText) => {
+                    document.getElementById('scanStatus').innerHTML = 
+                        '<div class="status-message status-success">✅ QR Code scanné avec succès !</div>';
+                    verificationData.qrScanned = true;
+                    html5QrCode.stop();
+                    setTimeout(() => {
+                        document.getElementById('step2').classList.add('completed');
+                        document.getElementById('step3').style.display = 'block';
+                        currentStep = 3;
+                    }, 1000);
+                }
+            );
+        }
+
+        function skipScan() {
+            verificationData.qrScanned = true;
+            document.getElementById('step2').classList.add('completed');
+            document.getElementById('step3').style.display = 'block';
+            currentStep = 3;
+        }
+
+        function handlePhoto(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                verificationData.photo = e.target.result;
+                document.getElementById('photoPreview').src = e.target.result;
+                document.getElementById('photoPreview').style.display = 'block';
+                document.getElementById('photoArea').classList.add('active');
+                
+                setTimeout(() => {
+                    document.getElementById('step3').classList.add('completed');
+                    document.getElementById('step4').style.display = 'block';
+                    currentStep = 4;
+                    checkCompletion();
+                }, 500);
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function checkCompletion() {
+            if (verificationData.code && verificationData.photo && verificationData.signature) {
+                document.getElementById('confirmBtn').style.display = 'block';
+            }
+        }
+
+        function confirmDelivery() {
+            // Obtenir la géolocalisation
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    function(position) {
+                        verificationData.location = {
+                            lat: position.coords.latitude,
+                            lon: position.coords.longitude
+                        };
+                        finalizeDelivery();
+                    },
+                    function() {
+                        finalizeDelivery();
+                    }
+                );
+            } else {
+                finalizeDelivery();
+            }
+        }
+
+        function finalizeDelivery() {
+            verificationData.timestamp = new Date().toISOString();
+            
+            // Sauvegarder dans localStorage
+            localStorage.setItem('delivery_confirmation', JSON.stringify(verificationData));
+            
+            // Afficher succès
+            alert('🎉 Livraison confirmée avec succès !\n\nLe paiement sera libéré sous 24-48h.\n\nMerci d\'avoir voyagé avec GoldWay !');
+            
+            // Rediriger vers dashboard
+            window.location.href = 'dashboard.html';
+        }
+    </script>
+</body>
+</html>

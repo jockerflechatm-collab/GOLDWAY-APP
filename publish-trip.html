@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Publier mon trajet - GoldWay</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --gold: #FFD700;
+            --dark-blue: #1a1a2e;
+            --light-gold: #FFE55C;
+            --white: #ffffff;
+            --light-gray: #f5f5f5;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, var(--dark-blue) 0%, #2d2d44 100%);
+            color: var(--white);
+            min-height: 100vh;
+            padding: 2rem 1rem;
+        }
+        .container { max-width: 700px; margin: 0 auto; }
+        .header { text-align: center; margin-bottom: 2rem; }
+        .header h1 { font-size: 2rem; color: var(--gold); margin-bottom: 0.5rem; }
+        .info-box {
+            background: rgba(255, 215, 0, 0.1);
+            border: 2px solid var(--gold);
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        .info-box h3 { color: var(--gold); margin-bottom: 0.5rem; }
+        .form-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 215, 0, 0.3);
+            border-radius: 20px;
+            padding: 2rem;
+        }
+        .form-section {
+            margin-bottom: 2rem;
+            padding-bottom: 2rem;
+            border-bottom: 1px solid rgba(255, 215, 0, 0.2);
+        }
+        .form-section:last-of-type { border-bottom: none; }
+        .section-title {
+            font-size: 1.3rem;
+            color: var(--gold);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+        .form-group { margin-bottom: 1rem; }
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--gold);
+            font-weight: 500;
+        }
+        input, select, textarea {
+            width: 100%;
+            padding: 0.8rem;
+            border: 2px solid rgba(255, 215, 0, 0.3);
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--white);
+            font-size: 1rem;
+        }
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--gold);
+        }
+        .earnings-preview {
+            background: rgba(0, 200, 81, 0.1);
+            border: 2px solid #00C851;
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin: 2rem 0;
+        }
+        .earnings-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.5rem 0;
+        }
+        .earnings-row.total {
+            border-top: 2px solid #00C851;
+            margin-top: 1rem;
+            padding-top: 1rem;
+            font-size: 1.3rem;
+            font-weight: bold;
+        }
+        .earnings-value { color: #00C851; font-weight: 600; }
+        .btn-primary {
+            width: 100%;
+            background: var(--gold);
+            color: var(--dark-blue);
+            border: none;
+            padding: 1.2rem 2rem;
+            border-radius: 30px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .btn-primary:hover {
+            background: var(--light-gold);
+            transform: scale(1.02);
+        }
+        @media (max-width: 768px) {
+            .form-row { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>✈️ Publier mon trajet</h1>
+            <p>Gagnez de l'argent en transportant des colis</p>
+        </div>
+
+        <div class="info-box">
+            <h3>💰 Prix GoldWay : 10€/kg</h3>
+            <p style="color: var(--light-gray);">
+                • Vous recevez <strong style="color: var(--gold);">7€/kg</strong> (70%)<br>
+                • GoldWay garde 3€/kg (30%) pour la collecte et livraison<br>
+                • Exemple : 10kg transportés = <strong style="color: #00C851;">70€ pour vous !</strong>
+            </p>
+        </div>
+
+        <form class="form-card" id="trip-form">
+            <!-- Informations trajet -->
+            <div class="form-section">
+                <div class="section-title"><span>📍</span> Mon trajet</div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Ville de départ *</label>
+                        <select id="cityFrom" required>
+                            <option value="">Sélectionnez</option>
+                            <option value="Paris">🇫🇷 Paris</option>
+                            <option value="Marseille">🇫🇷 Marseille</option>
+                            <option value="Lyon">🇫🇷 Lyon</option>
+                            <option value="Lille">🇫🇷 Lille</option>
+                            <option value="Bamako">🇲🇱 Bamako</option>
+                            <option value="Dakar">🇸🇳 Dakar</option>
+                            <option value="Abidjan">🇨🇮 Abidjan</option>
+                            <option value="Ouagadougou">🇧🇫 Ouagadougou</option>
+                            <option value="Yaounde">🇨🇲 Yaoundé</option>
+                            <option value="Kinshasa">🇨🇩 Kinshasa</option>
+                            <option value="Brazzaville">🇨🇬 Brazzaville</option>
+                            <option value="Niamey">🇳🇪 Niamey</option>
+                            <option value="Nouakchott">🇲🇷 Nouakchott</option>
+                            <option value="Banjul">🇬🇲 Banjul</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Ville d'arrivée *</label>
+                        <select id="cityTo" required>
+                            <option value="">Sélectionnez</option>
+                            <option value="Bamako">🇲🇱 Bamako</option>
+                            <option value="Dakar">🇸🇳 Dakar</option>
+                            <option value="Abidjan">🇨🇮 Abidjan</option>
+                            <option value="Ouagadougou">🇧🇫 Ouagadougou</option>
+                            <option value="Yaounde">🇨🇲 Yaoundé</option>
+                            <option value="Kinshasa">🇨🇩 Kinshasa</option>
+                            <option value="Brazzaville">🇨🇬 Brazzaville</option>
+                            <option value="Niamey">🇳🇪 Niamey</option>
+                            <option value="Nouakchott">🇲🇷 Nouakchott</option>
+                            <option value="Banjul">🇬🇲 Banjul</option>
+                            <option value="Paris">🇫🇷 Paris</option>
+                            <option value="Marseille">🇫🇷 Marseille</option>
+                            <option value="Lyon">🇫🇷 Lyon</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Date de départ *</label>
+                        <input type="date" id="departureDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Date d'arrivée estimée *</label>
+                        <input type="date" id="arrivalDate" required>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Informations vol -->
+            <div class="form-section">
+                <div class="section-title"><span>✈️</span> Détails du vol</div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Compagnie aérienne</label>
+                        <input type="text" id="airline" placeholder="Ex: Air France, Turkish Airlines...">
+                    </div>
+                    <div class="form-group">
+                        <label>Numéro de vol (optionnel)</label>
+                        <input type="text" id="flightNumber" placeholder="Ex: AF778">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Capacité de transport -->
+            <div class="form-section">
+                <div class="section-title"><span>📦</span> Espace disponible</div>
+                <div class="form-group">
+                    <label>Poids disponible (kg) *</label>
+                    <input type="number" id="availableWeight" min="1" max="30" value="10" required oninput="calculateEarnings()">
+                    <small style="color: var(--light-gray); display: block; margin-top: 0.5rem;">
+                        Maximum recommandé : 20-30kg selon votre franchise bagage
+                    </small>
+                </div>
+                
+                <div class="form-group">
+                    <label>Type de colis acceptés</label>
+                    <div style="display: grid; gap: 0.5rem; margin-top: 0.5rem;">
+                        <label style="display: flex; align-items: center; gap: 0.5rem; font-weight: normal;">
+                            <input type="checkbox" checked> Vêtements / Tissus
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 0.5rem; font-weight: normal;">
+                            <input type="checkbox" checked> Nourriture non périssable
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 0.5rem; font-weight: normal;">
+                            <input type="checkbox"> Électronique
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 0.5rem; font-weight: normal;">
+                            <input type="checkbox"> Cosmétiques / Parfums
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Prix -->
+            <div class="form-section">
+                <div class="section-title"><span>💰</span> Prix</div>
+                <div class="form-group">
+                    <label>Prix par kg que vous recevez</label>
+                    <input type="number" id="pricePerKg" value="7" readonly style="background: rgba(255, 215, 0, 0.1);">
+                    <small style="color: var(--light-gray); display: block; margin-top: 0.5rem;">
+                        Prix fixe GoldWay : Le client paie 10€/kg, vous recevez 7€/kg
+                    </small>
+                </div>
+            </div>
+
+            <!-- Prévisualisation des gains -->
+            <div class="earnings-preview">
+                <h3 style="color: #00C851; margin-bottom: 1rem;">💵 Vos gains estimés</h3>
+                <div class="earnings-row">
+                    <span>Espace disponible:</span>
+                    <span class="earnings-value" id="displayWeight">10 kg</span>
+                </div>
+                <div class="earnings-row">
+                    <span>Prix client (10€/kg):</span>
+                    <span class="earnings-value" id="clientPrice">100€</span>
+                </div>
+                <div class="earnings-row">
+                    <span>Commission GoldWay (30%):</span>
+                    <span class="earnings-value" id="commission">30€</span>
+                </div>
+                <div class="earnings-row total">
+                    <span>VOUS RECEVEZ (70%):</span>
+                    <span class="earnings-value" id="yourEarnings">70€</span>
+                </div>
+                <small style="color: var(--light-gray); display: block; margin-top: 1rem;">
+                    💡 Si vous transportez tout l'espace disponible
+                </small>
+            </div>
+
+            <!-- Informations supplémentaires -->
+            <div class="form-section">
+                <div class="section-title"><span>📝</span> Informations complémentaires</div>
+                <div class="form-group">
+                    <label>Message pour les expéditeurs (optionnel)</label>
+                    <textarea id="message" rows="3" placeholder="Ex: Je suis un voyageur régulier, sérieux et ponctuel..."></textarea>
+                </div>
+            </div>
+
+            <button type="submit" class="btn-primary">Publier mon trajet ✈️</button>
+        </form>
+    </div>
+
+    <script>
+        // Date minimum = aujourd'hui
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('departureDate').min = today;
+        document.getElementById('arrivalDate').min = today;
+
+        function calculateEarnings() {
+            const weight = parseFloat(document.getElementById('availableWeight').value) || 0;
+            const pricePerKgClient = 10; // Prix que paie le client
+            const pricePerKgTraveler = 7; // Prix que reçoit le voyageur
+            
+            const clientTotal = weight * pricePerKgClient;
+            const commissionAmount = weight * 3; // 3€/kg pour GoldWay
+            const travelerTotal = weight * pricePerKgTraveler;
+
+            document.getElementById('displayWeight').textContent = weight + ' kg';
+            document.getElementById('clientPrice').textContent = clientTotal.toFixed(2) + '€';
+            document.getElementById('commission').textContent = commissionAmount.toFixed(2) + '€';
+            document.getElementById('yourEarnings').textContent = travelerTotal.toFixed(2) + '€';
+        }
+
+        document.getElementById('trip-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const tripData = {
+                cityFrom: document.getElementById('cityFrom').value,
+                cityTo: document.getElementById('cityTo').value,
+                departureDate: document.getElementById('departureDate').value,
+                arrivalDate: document.getElementById('arrivalDate').value,
+                airline: document.getElementById('airline').value,
+                flightNumber: document.getElementById('flightNumber').value,
+                availableWeight: document.getElementById('availableWeight').value,
+                pricePerKg: 7, // Prix fixe pour le voyageur
+                message: document.getElementById('message').value,
+                createdAt: new Date().toISOString()
+            };
+
+            // Sauvegarder dans localStorage
+            const trips = JSON.parse(localStorage.getItem('goldway_trips') || '[]');
+            tripData.id = 'trip_' + Date.now();
+            trips.push(tripData);
+            localStorage.setItem('goldway_trips', JSON.stringify(trips));
+
+            alert('✅ Votre trajet a été publié ! Les expéditeurs peuvent maintenant vous contacter.');
+            window.location.href = 'dashboard.html';
+        });
+
+        // Calculer les gains au chargement
+        calculateEarnings();
+    </script>
+</body>
+</html>

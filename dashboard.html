@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mon Dashboard - GoldWay</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --gold: #FFD700;
+            --dark-blue: #1a1a2e;
+            --light-gold: #FFE55C;
+            --white: #ffffff;
+            --light-gray: #f5f5f5;
+            --success: #00C851;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, var(--dark-blue) 0%, #2d2d44 100%);
+            color: var(--white);
+            min-height: 100vh;
+        }
+        
+        /* Header */
+        .top-header {
+            background: rgba(26, 26, 46, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+        .top-header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--gold);
+            text-decoration: none;
+        }
+        .user-menu {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+        .btn-logout {
+            background: transparent;
+            border: 2px solid var(--gold);
+            color: var(--gold);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        .stat-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 215, 0, 0.3);
+            border-radius: 15px;
+            padding: 1.5rem;
+        }
+        .stat-icon {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--gold);
+            margin-bottom: 0.3rem;
+        }
+        .stat-label {
+            color: var(--light-gray);
+            font-size: 0.9rem;
+        }
+
+        /* Quick Actions */
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        .action-btn {
+            background: rgba(255, 215, 0, 0.1);
+            border: 2px solid var(--gold);
+            border-radius: 15px;
+            padding: 1.5rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            color: var(--white);
+        }
+        .action-btn:hover {
+            background: rgba(255, 215, 0, 0.2);
+            transform: translateY(-3px);
+        }
+        .action-icon {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+        .action-label {
+            font-weight: 600;
+            color: var(--gold);
+        }
+
+        /* Section */
+        .section {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 215, 0, 0.3);
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+        .section-title {
+            font-size: 1.5rem;
+            color: var(--gold);
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* Activity Item */
+        .activity-item {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .activity-info {
+            flex: 1;
+        }
+        .activity-title {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+        .activity-details {
+            font-size: 0.9rem;
+            color: var(--light-gray);
+        }
+        .activity-status {
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.85rem;
+        }
+        .status-pending { background: rgba(255, 193, 7, 0.2); color: #FFC107; }
+        .status-active { background: rgba(0, 200, 81, 0.2); color: #00C851; }
+        .status-completed { background: rgba(76, 175, 80, 0.2); color: #4CAF50; }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: var(--light-gray);
+        }
+        .empty-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+
+        @media (max-width: 768px) {
+            .stats-grid { grid-template-columns: 1fr; }
+            .quick-actions { grid-template-columns: repeat(2, 1fr); }
+            .activity-item { flex-direction: column; align-items: start; gap: 1rem; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="top-header">
+        <div class="top-header-content">
+            <a href="index.html" class="logo">✨ GOLDWAY</a>
+            <div class="user-menu">
+                <span id="userName">Utilisateur</span>
+                <button class="btn-logout" onclick="logout()">Déconnexion</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Stats -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon">📦</div>
+                <div class="stat-value" id="totalParcels">0</div>
+                <div class="stat-label">Colis envoyés</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">✈️</div>
+                <div class="stat-value" id="totalTrips">0</div>
+                <div class="stat-label">Trajets publiés</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">💰</div>
+                <div class="stat-value" id="totalEarnings">0€</div>
+                <div class="stat-label">Gains totaux</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">⭐</div>
+                <div class="stat-value" id="rating">5.0</div>
+                <div class="stat-label">Note moyenne</div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="quick-actions">
+            <a href="send-parcel.html" class="action-btn">
+                <div class="action-icon">📦</div>
+                <div class="action-label">Envoyer un colis</div>
+            </a>
+            <a href="publish-trip.html" class="action-btn">
+                <div class="action-icon">✈️</div>
+                <div class="action-label">Publier un trajet</div>
+            </a>
+            <a href="search-travelers.html" class="action-btn">
+                <div class="action-icon">🔍</div>
+                <div class="action-label">Trouver un voyageur</div>
+            </a>
+            <a href="#" class="action-btn" onclick="alert('Fonctionnalité bientôt disponible'); return false;">
+                <div class="action-icon">💬</div>
+                <div class="action-label">Messages</div>
+            </a>
+        </div>
+
+        <!-- Mes Colis -->
+        <div class="section" id="parcels-section">
+            <div class="section-title">
+                <span>📦</span> Mes colis en cours
+            </div>
+            <div id="parcels-list">
+                <div class="empty-state">
+                    <div class="empty-icon">📦</div>
+                    <p>Aucun colis en cours</p>
+                    <p style="font-size: 0.9rem; margin-top: 0.5rem;">
+                        <a href="send-parcel.html" style="color: var(--gold);">Envoyer votre premier colis</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mes Trajets -->
+        <div class="section" id="trips-section">
+            <div class="section-title">
+                <span>✈️</span> Mes trajets publiés
+            </div>
+            <div id="trips-list">
+                <div class="empty-state">
+                    <div class="empty-icon">✈️</div>
+                    <p>Aucun trajet publié</p>
+                    <p style="font-size: 0.9rem; margin-top: 0.5rem;">
+                        <a href="publish-trip.html" style="color: var(--gold);">Publier votre premier trajet</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Historique -->
+        <div class="section">
+            <div class="section-title">
+                <span>📊</span> Historique
+            </div>
+            <div class="activity-item">
+                <div class="activity-info">
+                    <div class="activity-title">Bienvenue sur GoldWay ! 🎉</div>
+                    <div class="activity-details">
+                        Compte créé le <span id="accountDate"></span>
+                    </div>
+                </div>
+                <div class="activity-status status-active">Actif</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Charger les données utilisateur
+        const currentUser = JSON.parse(localStorage.getItem('goldway_current_user') || '{}');
+        
+        if (!currentUser.id) {
+            // Pas connecté, rediriger vers login
+            window.location.href = 'login.html';
+        }
+
+        // Afficher le nom
+        document.getElementById('userName').textContent = currentUser.firstName || 'Utilisateur';
+
+        // Date de création du compte
+        if (currentUser.createdAt) {
+            const date = new Date(currentUser.createdAt);
+            document.getElementById('accountDate').textContent = date.toLocaleDateString('fr-FR');
+        }
+
+        // Charger les statistiques
+        const parcels = JSON.parse(localStorage.getItem('goldway_parcels') || '[]');
+        const trips = JSON.parse(localStorage.getItem('goldway_trips') || '[]');
+
+        document.getElementById('totalParcels').textContent = parcels.length;
+        document.getElementById('totalTrips').textContent = trips.length;
+
+        // Calculer les gains (simulation)
+        let totalEarnings = 0;
+        trips.forEach(trip => {
+            totalEarnings += (trip.availableWeight || 0) * 7; // 7€/kg pour le voyageur
+        });
+        document.getElementById('totalEarnings').textContent = totalEarnings + '€';
+
+        // Afficher les colis
+        if (parcels.length > 0) {
+            const parcelsList = document.getElementById('parcels-list');
+            parcelsList.innerHTML = '';
+            
+            parcels.slice(-3).reverse().forEach(parcel => {
+                const item = document.createElement('div');
+                item.className = 'activity-item';
+                item.innerHTML = `
+                    <div class="activity-info">
+                        <div class="activity-title">${parcel.cityFrom} → ${parcel.cityTo}</div>
+                        <div class="activity-details">
+                            ${parcel.weight}kg • ${parcel.totalPrice}€ • Date: ${new Date(parcel.sendDate).toLocaleDateString('fr-FR')}
+                        </div>
+                    </div>
+                    <div class="activity-status status-pending">En attente</div>
+                `;
+                parcelsList.appendChild(item);
+            });
+        }
+
+        // Afficher les trajets
+        if (trips.length > 0) {
+            const tripsList = document.getElementById('trips-list');
+            tripsList.innerHTML = '';
+            
+            trips.slice(-3).reverse().forEach(trip => {
+                const item = document.createElement('div');
+                item.className = 'activity-item';
+                const earnings = (trip.availableWeight || 0) * 7;
+                item.innerHTML = `
+                    <div class="activity-info">
+                        <div class="activity-title">${trip.cityFrom} → ${trip.cityTo}</div>
+                        <div class="activity-details">
+                            ${trip.availableWeight}kg disponibles • Gains potentiels: ${earnings}€ • Départ: ${new Date(trip.departureDate).toLocaleDateString('fr-FR')}
+                        </div>
+                    </div>
+                    <div class="activity-status status-active">Actif</div>
+                `;
+                tripsList.appendChild(item);
+            });
+        }
+
+        function logout() {
+            if (confirm('Voulez-vous vraiment vous déconnecter ?')) {
+                localStorage.removeItem('goldway_current_user');
+                window.location.href = 'index.html';
+            }
+        }
+    </script>
+</body>
+</html>

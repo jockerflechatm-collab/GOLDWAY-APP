@@ -1,0 +1,21 @@
+{
+  "name": "goldway-app",
+  "version": "0.1.0",
+  "description": "GoldWay - Plateforme de transport de colis Paris-Bamako. Votre colis, notre chemin d'or.",
+  "main": "index.html",
+  "scripts": {
+    "start": "http-server -p 3000 -o",
+    "dev": "http-server -p 3000"
+  },
+  "keywords": [
+    "transport",
+    "colis",
+    "paris",
+    "bamako",
+    "afrique",
+    "mali",
+    "france"
+  ],
+  "author": "GoldWay Team",
+  "license": "MIT"
+}

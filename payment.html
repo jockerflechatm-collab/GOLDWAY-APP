@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Paiement - GoldWay</title>
+    <script src="https://js.stripe.com/v3/"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --gold: #FFD700;
+            --dark-blue: #1a1a2e;
+            --light-gold: #FFE55C;
+            --white: #ffffff;
+            --light-gray: #f5f5f5;
+            --success: #00C851;
+            --error: #ff4444;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, var(--dark-blue) 0%, #2d2d44 100%);
+            color: var(--white);
+            min-height: 100vh;
+            padding: 2rem 1rem;
+        }
+        .container { max-width: 900px; margin: 0 auto; }
+        .header { text-align: center; margin-bottom: 2rem; }
+        .header h1 { font-size: 2rem; color: var(--gold); margin-bottom: 0.5rem; }
+        
+        .payment-grid {
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            gap: 2rem;
+        }
+        
+        .order-summary {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 215, 0, 0.3);
+            border-radius: 20px;
+            padding: 2rem;
+            height: fit-content;
+        }
+        .summary-title {
+            font-size: 1.5rem;
+            color: var(--gold);
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+        
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 1rem 0;
+            border-bottom: 1px solid rgba(255, 215, 0, 0.2);
+        }
+        .summary-item:last-child {
+            border-bottom: none;
+        }
+        .summary-label {
+            color: var(--light-gray);
+        }
+        .summary-value {
+            font-weight: 600;
+            color: var(--white);
+        }
+        
+        .route-info {
+            background: rgba(255, 215, 0, 0.1);
+            border-radius: 10px;
+            padding: 1rem;
+            margin: 1rem 0;
+            text-align: center;
+        }
+        .route-text {
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+        
+        .total-section {
+            background: rgba(255, 215, 0, 0.15);
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-top: 1.5rem;
+        }
+        .total-label {
+            font-size: 1.2rem;
+            color: var(--light-gray);
+            margin-bottom: 0.5rem;
+        }
+        .total-amount {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: var(--gold);
+        }
+        .total-detail {
+            font-size: 0.9rem;
+            color: var(--light-gray);
+            margin-top: 0.5rem;
+        }
+        
+        .payment-form {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 215, 0, 0.3);
+            border-radius: 20px;
+            padding: 2rem;
+        }
+        
+        .form-section {
+            margin-bottom: 2rem;
+        }
+        .section-title {
+            font-size: 1.3rem;
+            color: var(--gold);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--light-gray);
+            font-weight: 500;
+        }
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 0.8rem;
+            border: 2px solid rgba(255, 215, 0, 0.3);
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--white);
+            font-size: 1rem;
+        }
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: var(--gold);
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+        
+        #card-element {
+            padding: 1rem;
+            border: 2px solid rgba(255, 215, 0, 0.3);
+            border-radius: 10px;
+            background: white;
+        }
+        
+        .payment-methods {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+        .payment-method {
+            flex: 1;
+            padding: 0.8rem;
+            border: 2px solid rgba(255, 215, 0, 0.3);
+            border-radius: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: rgba(255, 255, 255, 0.05);
+        }
+        .payment-method.active {
+            border-color: var(--gold);
+            background: rgba(255, 215, 0, 0.1);
+        }
+        .payment-method img {
+            height: 30px;
+            filter: brightness(0) invert(1);
+        }
+        
+        .info-box {
+            background: rgba(255, 215, 0, 0.1);
+            border: 1px solid var(--gold);
+            border-radius: 10px;
+            padding: 1rem;
+            margin: 1rem 0;
+        }
+        .info-box h4 {
+            color: var(--gold);
+            margin-bottom: 0.5rem;
+        }
+        .info-box ul {
+            list-style: none;
+            padding-left: 0;
+            color: var(--light-gray);
+            font-size: 0.9rem;
+        }
+        .info-box li:before {
+            content: "✓ ";
+            color: var(--success);
+            font-weight: bold;
+        }
+        
+        .btn-pay {
+            width: 100%;
+            background: var(--gold);
+            color: var(--dark-blue);
+            border: none;
+            padding: 1.2rem 2rem;
+            border-radius: 30px;
+            font-size: 1.2rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 2rem;
+        }
+        .btn-pay:hover {
+            background: var(--light-gold);
+            transform: scale(1.02);
+        }
+        .btn-pay:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .secure-badge {
+            text-align: center;
+            margin-top: 1rem;
+            color: var(--light-gray);
+            font-size: 0.85rem;
+        }
+        .secure-badge span {
+            color: var(--success);
+            font-weight: 600;
+        }
+        
+        .error-message {
+            background: rgba(255, 68, 68, 0.2);
+            border: 1px solid var(--error);
+            color: var(--error);
+            padding: 1rem;
+            border-radius: 10px;
+            margin: 1rem 0;
+            display: none;
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            margin: 1rem 0;
+        }
+        .spinner {
+            border: 3px solid rgba(255, 215, 0, 0.3);
+            border-top: 3px solid var(--gold);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        @media (max-width: 968px) {
+            .payment-grid {
+                grid-template-columns: 1fr;
+            }
+            .order-summary {
+                order: -1;
+            }
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>💳 Paiement sécurisé</h1>
+            <p>Finalisez votre envoi de colis</p>
+        </div>
+
+        <div class="payment-grid">
+            <!-- Formulaire de paiement -->
+            <div class="payment-form">
+                <form id="payment-form">
+                    <!-- Informations personnelles -->
+                    <div class="form-section">
+                        <div class="section-title">
+                            <span>👤</span> Vos informations
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Prénom *</label>
+                                <input type="text" id="firstName" required value="Fatou">
+                            </div>
+                            <div class="form-group">
+                                <label>Nom *</label>
+                                <input type="text" id="lastName" required value="Binta">
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Email *</label>
+                            <input type="email" id="email" required value="fatou.binta@email.com">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Téléphone *</label>
+                            <input type="tel" id="phone" required value="+33 6 12 34 56 78">
+                        </div>
+                    </div>
+
+                    <!-- Méthode de paiement -->
+                    <div class="form-section">
+                        <div class="section-title">
+                            <span>💳</span> Méthode de paiement
+                        </div>
+                        
+                        <div class="payment-methods">
+                            <div class="payment-method active" data-method="card">
+                                💳 Carte bancaire
+                            </div>
+                        </div>
+                        
+                        <div id="card-element" style="margin-top: 1rem;"></div>
+                        
+                        <div class="info-box" style="margin-top: 1rem;">
+                            <h4>🔒 Paiement 100% sécurisé</h4>
+                            <ul>
+                                <li>Cryptage SSL 256-bit</li>
+                                <li>Certification PCI DSS Level 1</li>
+                                <li>Aucune donnée bancaire stockée</li>
+                                <li>Protection acheteur Stripe</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Séquestre -->
+                    <div class="info-box">
+                        <h4>⏳ Système de séquestre</h4>
+                        <p style="color: var(--light-gray); font-size: 0.9rem; margin-top: 0.5rem;">
+                            Votre paiement est <strong style="color: var(--gold);">bloqué de manière sécurisée</strong> jusqu'à la confirmation de livraison.
+                            Le voyageur recevra son paiement uniquement après avoir remis le colis au destinataire avec photos, code et signature.
+                        </p>
+                    </div>
+
+                    <div class="error-message" id="card-errors"></div>
+                    <div class="loading" id="loading">
+                        <div class="spinner"></div>
+                        <p style="margin-top: 1rem; color: var(--gold);">Traitement du paiement...</p>
+                    </div>
+
+                    <button type="submit" class="btn-pay" id="submit-button">
+                        🔒 Payer 50€ en toute sécurité
+                    </button>
+
+                    <div class="secure-badge">
+                        🔒 Paiement sécurisé par <span>Stripe</span>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Récapitulatif -->
+            <div class="order-summary">
+                <div class="summary-title">📦 Récapitulatif</div>
+                
+                <div class="route-info">
+                    <div class="route-text">🇫🇷 Paris → 🇲🇱 Bamako</div>
+                </div>
+
+                <div class="summary-item">
+                    <span class="summary-label">Code colis</span>
+                    <span class="summary-value" id="parcelCode">GW-2025-A4B7K</span>
+                </div>
+
+                <div class="summary-item">
+                    <span class="summary-label">Poids</span>
+                    <span class="summary-value" id="weight">5 kg</span>
+                </div>
+
+                <div class="summary-item">
+                    <span class="summary-label">Prix au kilo</span>
+                    <span class="summary-value">10€/kg</span>
+                </div>
+
+                <div class="summary-item">
+                    <span class="summary-label">Voyageur</span>
+                    <span class="summary-value">Mamadou D. ⭐⭐⭐⭐⭐</span>
+                </div>
+
+                <div class="summary-item">
+                    <span class="summary-label">Date départ</span>
+                    <span class="summary-value">15 février 2025</span>
+                </div>
+
+                <div class="summary-item">
+                    <span class="summary-label">Vol</span>
+                    <span class="summary-value">Air France AF778</span>
+                </div>
+
+                <div class="total-section">
+                    <div class="total-label">Total à payer</div>
+                    <div class="total-amount" id="totalAmount">50€</div>
+                    <div class="total-detail">
+                        dont 5,00 FCFA (50€)<br>
+                        <small>Voyageur recevra : 35€ (70%)<br>
+                        Commission GoldWay : 15€ (30%)</small>
+                    </div>
+                </div>
+
+                <div class="info-box" style="margin-top: 1.5rem;">
+                    <h4>✅ Inclus dans le prix</h4>
+                    <ul>
+                        <li>Livraison à domicile</li>
+                        <li>Assurance jusqu'à 100€</li>
+                        <li>Tracking en temps réel</li>
+                        <li>Support 7j/7</li>
+                        <li>Protection photos</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // IMPORTANT: Remplacer par votre vraie clé publique Stripe
+        // Pour tester: utilisez votre clé TEST (pk_test_...)
+        // Pour production: utilisez votre clé LIVE (pk_live_...)
+        const STRIPE_PUBLIC_KEY = 'pk_test_51SxdUWEwDIA7C7rHuybzDpmEFMB1yj6OpyVUv2domq2j3QCAAaJveNmmRlEN01BiFnBsgmf037YmYQ4rSuUjcSnO00CsiSxd0r'; // 
+
+        // Initialiser Stripe
+        const stripe = Stripe(STRIPE_PUBLIC_KEY);
+        const elements = stripe.elements();
+
+        // Style du formulaire de carte
+        const cardStyle = {
+            style: {
+                base: {
+                    color: '#32325d',
+                    fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
+                    fontSmoothing: 'antialiased',
+                    fontSize: '16px',
+                    '::placeholder': {
+                        color: '#aab7c4'
+                    }
+                },
+                invalid: {
+                    color: '#fa755a',
+                    iconColor: '#fa755a'
+                }
+            }
+        };
+
+        // Créer l'élément carte
+        const cardElement = elements.create('card', cardStyle);
+        cardElement.mount('#card-element');
+
+        // Gérer les erreurs de validation
+        cardElement.on('change', function(event) {
+            const displayError = document.getElementById('card-errors');
+            if (event.error) {
+                displayError.textContent = event.error.message;
+                displayError.style.display = 'block';
+            } else {
+                displayError.textContent = '';
+                displayError.style.display = 'none';
+            }
+        });
+
+        // Gérer la soumission du formulaire
+        const form = document.getElementById('payment-form');
+        form.addEventListener('submit', async function(event) {
+            event.preventDefault();
+
+            // Désactiver le bouton
+            const submitButton = document.getElementById('submit-button');
+            submitButton.disabled = true;
+
+            // Afficher le loading
+            document.getElementById('loading').style.display = 'block';
+
+            // Récupérer les données du formulaire
+            const formData = {
+                firstName: document.getElementById('firstName').value,
+                lastName: document.getElementById('lastName').value,
+                email: document.getElementById('email').value,
+                phone: document.getElementById('phone').value,
+                amount: 5000, // 50€ en centimes
+                parcelCode: document.getElementById('parcelCode').textContent,
+                weight: document.getElementById('weight').textContent
+            };
+
+            try {
+                // MÉTHODE 1: MODE TEST SANS BACKEND
+                // Simuler un paiement réussi après 2 secondes
+                await new Promise(resolve => setTimeout(resolve, 2000));
+                
+                // Sauvegarder les infos de paiement
+                const paymentData = {
+                    ...formData,
+                    paymentId: 'pi_test_' + Math.random().toString(36).substr(2, 9),
+                    status: 'succeeded',
+                    timestamp: new Date().toISOString()
+                };
+                
+                localStorage.setItem('payment_data', JSON.stringify(paymentData));
+                
+                // Rediriger vers la page de succès
+                window.location.href = 'payment-success.html';
+
+                // MÉTHODE 2: AVEC BACKEND (à décommenter quand vous avez un backend)
+                /*
+                // Créer le PaymentIntent côté serveur
+                const response = await fetch('https://votre-backend.com/create-payment-intent', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(formData)
+                });
+
+                const { clientSecret } = await response.json();
+
+                // Confirmer le paiement
+                const result = await stripe.confirmCardPayment(clientSecret, {
+                    payment_method: {
+                        card: cardElement,
+                        billing_details: {
+                            name: formData.firstName + ' ' + formData.lastName,
+                            email: formData.email,
+                            phone: formData.phone
+                        }
+                    }
+                });
+
+                if (result.error) {
+                    // Erreur de paiement
+                    throw new Error(result.error.message);
+                } else {
+                    // Paiement réussi
+                    localStorage.setItem('payment_data', JSON.stringify({
+                        ...formData,
+                        paymentId: result.paymentIntent.id,
+                        status: result.paymentIntent.status,
+                        timestamp: new Date().toISOString()
+                    }));
+                    
+                    window.location.href = 'payment-success.html';
+                }
+                */
+
+            } catch (error) {
+                // Afficher l'erreur
+                const errorElement = document.getElementById('card-errors');
+                errorElement.textContent = error.message;
+                errorElement.style.display = 'block';
+
+                // Réactiver le bouton
+                submitButton.disabled = false;
+                document.getElementById('loading').style.display = 'none';
+            }
+        });
+
+        // Charger les données du colis depuis localStorage
+        window.addEventListener('load', function() {
+            const parcelData = JSON.parse(localStorage.getItem('current_parcel') || '{}');
+            
+            if (parcelData.code) {
+                document.getElementById('parcelCode').textContent = parcelData.code;
+            }
+            
+            // Vous pouvez ajouter d'autres données ici
+        });
+    </script>
+</body>
+</html>

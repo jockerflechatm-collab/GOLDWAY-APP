@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🧪 Test Complet - GoldWay</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --gold: #FFD700;
+            --dark-blue: #1a1a2e;
+            --light-gold: #FFE55C;
+            --white: #ffffff;
+            --light-gray: #f5f5f5;
+            --success: #00C851;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, var(--dark-blue) 0%, #2d2d44 100%);
+            color: var(--white);
+            padding: 2rem;
+            min-height: 100vh;
+        }
+        
+        .container { max-width: 1200px; margin: 0 auto; }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 3rem;
+            padding: 2rem;
+            background: rgba(255, 215, 0, 0.1);
+            border: 2px solid var(--gold);
+            border-radius: 20px;
+        }
+        .header h1 {
+            font-size: 2.5rem;
+            color: var(--gold);
+            margin-bottom: 0.5rem;
+        }
+        .header p {
+            color: var(--light-gray);
+            font-size: 1.1rem;
+        }
+        
+        .section {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 215, 0, 0.3);
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+        
+        .section-title {
+            font-size: 1.8rem;
+            color: var(--gold);
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .test-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+        
+        .test-card {
+            background: rgba(0, 0, 0, 0.3);
+            border: 2px solid rgba(255, 215, 0, 0.3);
+            border-radius: 15px;
+            padding: 1.5rem;
+            transition: all 0.3s;
+        }
+        .test-card:hover {
+            border-color: var(--gold);
+            transform: translateY(-5px);
+        }
+        
+        .test-card h3 {
+            color: var(--gold);
+            margin-bottom: 0.8rem;
+            font-size: 1.2rem;
+        }
+        .test-card p {
+            color: var(--light-gray);
+            margin-bottom: 1rem;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+        
+        .btn {
+            width: 100%;
+            padding: 0.8rem 1.5rem;
+            border-radius: 25px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 1rem;
+            border: none;
+            margin-bottom: 0.5rem;
+        }
+        .btn-primary {
+            background: var(--gold);
+            color: var(--dark-blue);
+        }
+        .btn-primary:hover {
+            background: var(--light-gold);
+            transform: scale(1.02);
+        }
+        .btn-secondary {
+            background: transparent;
+            border: 2px solid var(--gold);
+            color: var(--gold);
+        }
+        .btn-secondary:hover {
+            background: rgba(255, 215, 0, 0.1);
+        }
+        
+        .feature-list {
+            list-style: none;
+            margin: 1rem 0;
+        }
+        .feature-list li {
+            padding: 0.5rem 0;
+            color: var(--light-gray);
+        }
+        .feature-list li:before {
+            content: "✅ ";
+            margin-right: 0.5rem;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+        .stat-box {
+            background: rgba(255, 215, 0, 0.1);
+            border: 2px solid var(--gold);
+            border-radius: 10px;
+            padding: 1rem;
+            text-align: center;
+        }
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--gold);
+        }
+        .stat-label {
+            color: var(--light-gray);
+            font-size: 0.9rem;
+            margin-top: 0.5rem;
+        }
+        
+        .quick-nav {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        .quick-btn {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: var(--gold);
+            color: var(--dark-blue);
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            box-shadow: 0 5px 20px rgba(255, 215, 0, 0.3);
+            transition: all 0.3s;
+        }
+        .quick-btn:hover {
+            transform: scale(1.1);
+        }
+        
+        @media (max-width: 768px) {
+            .test-grid { grid-template-columns: 1fr; }
+            .stats-grid { grid-template-columns: 1fr; }
+            .quick-nav { display: none; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>🧪 TEST COMPLET GOLDWAY</h1>
+            <p>Testez toutes les fonctionnalités de l'application P2P</p>
+        </div>
+
+        <!-- Stats -->
+        <div class="section">
+            <div class="section-title">📊 Statistiques de l'App</div>
+            <div class="stats-grid">
+                <div class="stat-box">
+                    <div class="stat-value">9</div>
+                    <div class="stat-label">Pages HTML</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value">10</div>
+                    <div class="stat-label">Pays disponibles</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value">10€</div>
+                    <div class="stat-label">Prix par kg</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value">100%</div>
+                    <div class="stat-label">P2P Direct</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pages principales -->
+        <div class="section">
+            <div class="section-title">📄 Pages Principales</div>
+            <div class="test-grid">
+                <div class="test-card">
+                    <h3>🏠 Page d'accueil</h3>
+                    <p>Landing page avec design animé, 2 cartes principales, navigation complète</p>
+                    <button class="btn btn-primary" onclick="openPage('index.html')">Ouvrir</button>
+                    <button class="btn btn-secondary" onclick="openNewTab('index.html')">Nouvel onglet</button>
+                </div>
+
+                <div class="test-card">
+                    <h3>📝 Inscription</h3>
+                    <p>Formulaire complet avec choix Expéditeur/Voyageur, validation, force mot de passe</p>
+                    <button class="btn btn-primary" onclick="openPage('signup.html')">Ouvrir</button>
+                </div>
+
+                <div class="test-card">
+                    <h3>🔐 Connexion</h3>
+                    <p>Login avec email/mot de passe, "Se souvenir", redirection auto</p>
+                    <button class="btn btn-primary" onclick="openPage('login.html')">Ouvrir</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Fonctionnalités Expéditeur -->
+        <div class="section">
+            <div class="section-title">📦 Fonctionnalités Expéditeur</div>
+            <div class="test-grid">
+                <div class="test-card">
+                    <h3>📦 Envoyer un colis</h3>
+                    <p>Formulaire complet avec sélection pays, calcul prix en € et FCFA, photos avant/après</p>
+                    <ul class="feature-list">
+                        <li>10 pays disponibles</li>
+                        <li>Calcul automatique du prix</li>
+                        <li>Conversion € ↔ FCFA</li>
+                    </ul>
+                    <button class="btn btn-primary" onclick="openPage('send-parcel.html')">Tester</button>
+                </div>
+
+                <div class="test-card">
+                    <h3>🔍 Trouver un voyageur</h3>
+                    <p><strong>★ AVEC GÉOLOCALISATION ★</strong><br>Recherche par distance, filtres avancés, affichage 800m/1.5km/3km</p>
+                    <ul class="feature-list">
+                        <li>Géolocalisation GPS</li>
+                        <li>Calcul distance temps réel</li>
+                        <li>Filtres : pays, date, distance</li>
+                        <li>Vue Liste / Carte</li>
+                    </ul>
+                    <button class="btn btn-primary" onclick="openPage('find-traveler.html')">Tester</button>
+                </div>
+
+                <div class="test-card">
+                    <h3>💬 Messagerie</h3>
+                    <p>Chat P2P avec Mamadou, boutons rapides, partage position, photos</p>
+                    <ul class="feature-list">
+                        <li>Messages temps réel (simulé)</li>
+                        <li>Boutons actions rapides</li>
+                        <li>📍 📸 🕐 ✅</li>
+                    </ul>
+                    <button class="btn btn-primary" onclick="openPage('chat.html')">Tester</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Fonctionnalités Voyageur -->
+        <div class="section">
+            <div class="section-title">✈️ Fonctionnalités Voyageur</div>
+            <div class="test-grid">
+                <div class="test-card">
+                    <h3>✈️ Publier un trajet</h3>
+                    <p>Formulaire complet pour voyageurs : date, vol, kg disponibles, calcul gains (7€/kg)</p>
+                    <ul class="feature-list">
+                        <li>Calcul automatique gains</li>
+                        <li>70% pour le voyageur</li>
+                        <li>Prix fixe : 10€/kg client</li>
+                    </ul>
+                    <button class="btn btn-primary" onclick="openPage('publish-trip.html')">Tester</button>
+                </div>
+
+                <div class="test-card">
+                    <h3>📋 Liste voyageurs</h3>
+                    <p>Page alternative avec badges Or/Argent/Bronze, notes, détails complets</p>
+                    <button class="btn btn-primary" onclick="openPage('search-travelers.html')">Tester</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dashboard & Admin -->
+        <div class="section">
+            <div class="section-title">📊 Dashboard & Gestion</div>
+            <div class="test-grid">
+                <div class="test-card">
+                    <h3>📊 Tableau de bord</h3>
+                    <p>Stats utilisateur, colis en cours, trajets publiés, historique, gains</p>
+                    <ul class="feature-list">
+                        <li>Stats temps réel</li>
+                        <li>Historique complet</li>
+                        <li>Actions rapides</li>
+                    </ul>
+                    <button class="btn btn-primary" onclick="openPage('dashboard.html')">Tester</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tests techniques -->
+        <div class="section">
+            <div class="section-title">🔧 Tests Techniques</div>
+            <div class="test-grid">
+                <div class="test-card">
+                    <h3>📍 Test Géolocalisation</h3>
+                    <p>Vérifier que le navigateur demande l'autorisation et détecte votre position</p>
+                    <button class="btn btn-primary" onclick="testGeolocation()">Tester GPS</button>
+                    <div id="geoResult" style="margin-top: 1rem; color: var(--light-gold);"></div>
+                </div>
+
+                <div class="test-card">
+                    <h3>💾 Test LocalStorage</h3>
+                    <p>Vérifier que les données sont bien sauvegardées en local</p>
+                    <button class="btn btn-primary" onclick="testStorage()">Tester Storage</button>
+                    <div id="storageResult" style="margin-top: 1rem; color: var(--light-gold);"></div>
+                </div>
+
+                <div class="test-card">
+                    <h3>📱 Test Responsive</h3>
+                    <p>Ouvrir sur mobile ou redimensionner la fenêtre</p>
+                    <button class="btn btn-primary" onclick="testResponsive()">Infos Écran</button>
+                    <div id="responsiveResult" style="margin-top: 1rem; color: var(--light-gold);"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Scénarios complets -->
+        <div class="section">
+            <div class="section-title">🎬 Scénarios de Test Complets</div>
+            <div class="test-grid">
+                <div class="test-card">
+                    <h3>📦 Parcours Expéditeur</h3>
+                    <p>Test du parcours complet d'un expéditeur</p>
+                    <ol style="text-align: left; color: var(--light-gray); margin: 1rem 0; padding-left: 1.5rem;">
+                        <li>S'inscrire (Expéditeur)</li>
+                        <li>Chercher voyageur proche</li>
+                        <li>Contacter via chat</li>
+                        <li>Organiser RDV</li>
+                        <li>Suivre dans dashboard</li>
+                    </ol>
+                    <button class="btn btn-primary" onclick="openPage('signup.html')">Commencer</button>
+                </div>
+
+                <div class="test-card">
+                    <h3>✈️ Parcours Voyageur</h3>
+                    <p>Test du parcours complet d'un voyageur</p>
+                    <ol style="text-align: left; color: var(--light-gray); margin: 1rem 0; padding-left: 1.5rem;">
+                        <li>S'inscrire (Voyageur)</li>
+                        <li>Publier un trajet</li>
+                        <li>Recevoir demandes</li>
+                        <li>Organiser RDV collecte</li>
+                        <li>Voir gains dans dashboard</li>
+                    </ol>
+                    <button class="btn btn-primary" onclick="openPage('signup.html')">Commencer</button>
+                </div>
+
+                <div class="test-card">
+                    <h3>🌍 Test Multi-pays</h3>
+                    <p>Tester les 10 pays disponibles</p>
+                    <div style="text-align: left; color: var(--light-gray); margin: 1rem 0;">
+                        🇲🇱 Mali • 🇸🇳 Sénégal • 🇨🇮 Côte d'Ivoire<br>
+                        🇧🇫 Burkina • 🇨🇲 Cameroun • 🇨🇩 RD Congo<br>
+                        🇨🇬 Congo • 🇳🇪 Niger • 🇲🇷 Mauritanie • 🇬🇲 Gambie
+                    </div>
+                    <button class="btn btn-primary" onclick="openPage('send-parcel.html')">Tester</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Ouvrir tout -->
+        <div class="section">
+            <div class="section-title">🚀 Actions Rapides</div>
+            <button class="btn btn-primary" onclick="openAllPages()" style="width: auto; padding: 1rem 2rem; font-size: 1.2rem;">
+                🔥 OUVRIR TOUTES LES PAGES (9 onglets)
+            </button>
+            <p style="color: var(--light-gray); margin-top: 1rem;">
+                ⚠️ Cela va ouvrir les 9 pages dans des onglets séparés
+            </p>
+        </div>
+    </div>
+
+    <!-- Navigation rapide flottante -->
+    <div class="quick-nav">
+        <button class="quick-btn" onclick="window.scrollTo(0,0)" title="Haut de page">⬆️</button>
+        <button class="quick-btn" onclick="openPage('index.html')" title="Accueil">🏠</button>
+        <button class="quick-btn" onclick="openPage('find-traveler.html')" title="Recherche">🔍</button>
+        <button class="quick-btn" onclick="openPage('chat.html')" title="Messagerie">💬</button>
+    </div>
+
+    <script>
+        function openPage(page) {
+            window.location.href = page;
+        }
+
+        function openNewTab(page) {
+            window.open(page, '_blank');
+        }
+
+        function openAllPages() {
+            const pages = [
+                'index.html',
+                'signup.html',
+                'login.html',
+                'send-parcel.html',
+                'find-traveler.html',
+                'search-travelers.html',
+                'publish-trip.html',
+                'chat.html',
+                'dashboard.html'
+            ];
+            
+            if (confirm('Ouvrir les 9 pages dans des onglets séparés ?')) {
+                pages.forEach(page => {
+                    window.open(page, '_blank');
+                });
+            }
+        }
+
+        function testGeolocation() {
+            const result = document.getElementById('geoResult');
+            result.textContent = '⏳ Test en cours...';
+            
+            if ("geolocation" in navigator) {
+                navigator.geolocation.getCurrentPosition(
+                    function(position) {
+                        result.innerHTML = `
+                            ✅ <strong>Géolocalisation OK !</strong><br>
+                            Latitude: ${position.coords.latitude.toFixed(4)}<br>
+                            Longitude: ${position.coords.longitude.toFixed(4)}<br>
+                            Précision: ${position.coords.accuracy.toFixed(0)}m
+                        `;
+                    },
+                    function(error) {
+                        result.innerHTML = `❌ <strong>Erreur :</strong> ${error.message}`;
+                    }
+                );
+            } else {
+                result.textContent = '❌ Géolocalisation non supportée';
+            }
+        }
+
+        function testStorage() {
+            const result = document.getElementById('storageResult');
+            try {
+                localStorage.setItem('test_goldway', 'OK');
+                const test = localStorage.getItem('test_goldway');
+                localStorage.removeItem('test_goldway');
+                
+                if (test === 'OK') {
+                    result.innerHTML = `
+                        ✅ <strong>LocalStorage OK !</strong><br>
+                        Utilisateurs: ${localStorage.getItem('goldway_users') ? 'Présents' : 'Aucun'}<br>
+                        Colis: ${localStorage.getItem('goldway_parcels') ? 'Présents' : 'Aucun'}
+                    `;
+                }
+            } catch (e) {
+                result.innerHTML = `❌ <strong>Erreur :</strong> ${e.message}`;
+            }
+        }
+
+        function testResponsive() {
+            const result = document.getElementById('responsiveResult');
+            result.innerHTML = `
+                ✅ <strong>Infos écran :</strong><br>
+                Largeur: ${window.innerWidth}px<br>
+                Hauteur: ${window.innerHeight}px<br>
+                Type: ${window.innerWidth < 768 ? 'Mobile' : 'Desktop'}<br>
+                Touch: ${('ontouchstart' in window) ? 'Oui' : 'Non'}
+            `;
+        }
+
+        // Animation au chargement
+        window.addEventListener('load', function() {
+            const cards = document.querySelectorAll('.test-card');
+            cards.forEach((card, index) => {
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(20px)';
+                setTimeout(() => {
+                    card.style.transition = 'all 0.5s';
+                    card.style.opacity = '1';
+                    card.style.transform = 'translateY(0)';
+                }, index * 50);
+            });
+        });
+    </script>
+</body>
+</html>

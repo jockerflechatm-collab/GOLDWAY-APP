@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🧪 Hub de Test - GoldWay</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --gold: #FFD700;
+            --dark-blue: #1a1a2e;
+            --light-gold: #FFE55C;
+            --white: #ffffff;
+            --light-gray: #f5f5f5;
+            --success: #00C851;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, var(--dark-blue) 0%, #2d2d44 100%);
+            color: var(--white);
+            min-height: 100vh;
+            padding: 2rem 1rem;
+        }
+        .container { max-width: 1000px; margin: 0 auto; }
+        .header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+        .header h1 {
+            font-size: 3rem;
+            color: var(--gold);
+            margin-bottom: 0.5rem;
+        }
+        .header p {
+            font-size: 1.2rem;
+            color: var(--light-gray);
+        }
+        
+        .section {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 215, 0, 0.3);
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+        .section-title {
+            font-size: 1.8rem;
+            color: var(--gold);
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+        
+        .test-card {
+            background: rgba(0, 0, 0, 0.3);
+            border: 2px solid rgba(255, 215, 0, 0.2);
+            border-radius: 15px;
+            padding: 1.5rem;
+            transition: all 0.3s;
+            cursor: pointer;
+            text-decoration: none;
+            color: var(--white);
+            display: block;
+        }
+        .test-card:hover {
+            border-color: var(--gold);
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(255, 215, 0, 0.3);
+        }
+        .card-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+        .card-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--gold);
+            margin-bottom: 0.5rem;
+            text-align: center;
+        }
+        .card-desc {
+            font-size: 0.9rem;
+            color: var(--light-gray);
+            text-align: center;
+            line-height: 1.5;
+        }
+        .card-status {
+            text-align: center;
+            margin-top: 1rem;
+            padding: 0.5rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+        .status-ready {
+            background: rgba(0, 200, 81, 0.2);
+            color: var(--success);
+        }
+        .status-new {
+            background: rgba(255, 215, 0, 0.2);
+            color: var(--gold);
+        }
+        
+        .info-box {
+            background: rgba(255, 215, 0, 0.1);
+            border: 2px solid var(--gold);
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        .info-box h3 {
+            color: var(--gold);
+            margin-bottom: 0.5rem;
+        }
+        .info-box ul {
+            list-style: none;
+            padding-left: 0;
+        }
+        .info-box li {
+            padding: 0.3rem 0;
+            color: var(--light-gray);
+        }
+        .info-box li:before {
+            content: "✓ ";
+            color: var(--success);
+            font-weight: bold;
+        }
+        
+        @media (max-width: 768px) {
+            .grid { grid-template-columns: 1fr; }
+            .header h1 { font-size: 2rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🧪 HUB DE TEST GOLDWAY</h1>
+            <p>Testez toutes les fonctionnalités en un seul endroit</p>
+        </div>
+
+        <div class="info-box">
+            <h3>📋 Instructions :</h3>
+            <ul>
+                <li>Cliquez sur n'importe quelle carte pour ouvrir la page</li>
+                <li>Testez chaque fonctionnalité</li>
+                <li>Utilisez le bouton "Retour" du navigateur pour revenir ici</li>
+                <li>Toutes les pages sont 100% fonctionnelles</li>
+            </ul>
+        </div>
+
+        <!-- Pages principales -->
+        <div class="section">
+            <div class="section-title">
+                <span>🏠</span> Pages Principales
+            </div>
+            <div class="grid">
+                <a href="index.html" class="test-card">
+                    <div class="card-icon">🏠</div>
+                    <div class="card-title">Page d'accueil</div>
+                    <div class="card-desc">
+                        Landing page avec présentation complète de GoldWay
+                    </div>
+                    <div class="card-status status-ready">✅ Prêt</div>
+                </a>
+
+                <a href="signup.html" class="test-card">
+                    <div class="card-icon">📝</div>
+                    <div class="card-title">Inscription</div>
+                    <div class="card-desc">
+                        Créer un compte expéditeur ou voyageur
+                    </div>
+                    <div class="card-status status-ready">✅ Prêt</div>
+                </a>
+
+                <a href="login.html" class="test-card">
+                    <div class="card-icon">🔐</div>
+                    <div class="card-title">Connexion</div>
+                    <div class="card-desc">
+                        Se connecter à son compte GoldWay
+                    </div>
+                    <div class="card-status status-ready">✅ Prêt</div>
+                </a>
+
+                <a href="dashboard.html" class="test-card">
+                    <div class="card-icon">📊</div>
+                    <div class="card-title">Dashboard</div>
+                    <div class="card-desc">
+                        Tableau de bord avec stats et historique
+                    </div>
+                    <div class="card-status status-ready">✅ Prêt</div>
+                </a>
+            </div>
+        </div>
+
+        <!-- Fonctionnalités Expéditeur -->
+        <div class="section">
+            <div class="section-title">
+                <span>📦</span> Pour les Expéditeurs
+            </div>
+            <div class="grid">
+                <a href="send-parcel.html" class="test-card">
+                    <div class="card-icon">📦</div>
+                    <div class="card-title">Envoyer un colis</div>
+                    <div class="card-desc">
+                        Formulaire complet avec calcul prix 10€/kg et conversion FCFA
+                    </div>
+                    <div class="card-status status-ready">✅ Prêt</div>
+                </a>
+
+                <a href="find-traveler.html" class="test-card">
+                    <div class="card-icon">🔍</div>
+                    <div class="card-title">Trouver un voyageur</div>
+                    <div class="card-desc">
+                        Recherche avec géolocalisation, distances, filtres par pays
+                    </div>
+                    <div class="card-status status-new">🆕 Nouveau</div>
+                </a>
+
+                <a href="search-travelers.html" class="test-card">
+                    <div class="card-icon">👥</div>
+                    <div class="card-title">Liste voyageurs</div>
+                    <div class="card-desc">
+                        Liste complète avec badges Or/Argent/Bronze
+                    </div>
+                    <div class="card-status status-ready">✅ Prêt</div>
+                </a>
+            </div>
+        </div>
+
+        <!-- Fonctionnalités Voyageur -->
+        <div class="section">
+            <div class="section-title">
+                <span>✈️</span> Pour les Voyageurs
+            </div>
+            <div class="grid">
+                <a href="publish-trip.html" class="test-card">
+                    <div class="card-icon">✈️</div>
+                    <div class="card-title">Publier un trajet</div>
+                    <div class="card-desc">
+                        Annoncer votre voyage et gagner 7€/kg (70%)
+                    </div>
+                    <div class="card-status status-ready">✅ Prêt</div>
+                </a>
+            </div>
+        </div>
+
+        <!-- Communication -->
+        <div class="section">
+            <div class="section-title">
+                <span>💬</span> Communication
+            </div>
+            <div class="grid">
+                <a href="chat.html" class="test-card">
+                    <div class="card-icon">💬</div>
+                    <div class="card-title">Messagerie P2P</div>
+                    <div class="card-desc">
+                        Chat direct entre expéditeur et voyageur avec actions rapides
+                    </div>
+                    <div class="card-status status-new">🆕 Nouveau</div>
+                </a>
+            </div>
+        </div>
+
+        <!-- Statistiques -->
+        <div class="section">
+            <div class="section-title">
+                <span>📈</span> Statistiques de l'App
+            </div>
+            <div style="background: rgba(0, 0, 0, 0.3); border-radius: 15px; padding: 2rem;">
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 2rem; text-align: center;">
+                    <div>
+                        <div style="font-size: 3rem; color: var(--gold); font-weight: bold;">9</div>
+                        <div style="color: var(--light-gray);">Pages HTML</div>
+                    </div>
+                    <div>
+                        <div style="font-size: 3rem; color: var(--gold); font-weight: bold;">10</div>
+                        <div style="color: var(--light-gray);">Pays disponibles</div>
+                    </div>
+                    <div>
+                        <div style="font-size: 3rem; color: var(--gold); font-weight: bold;">10€</div>
+                        <div style="color: var(--light-gray);">Prix unique/kg</div>
+                    </div>
+                    <div>
+                        <div style="font-size: 3rem; color: var(--gold); font-weight: bold;">100%</div>
+                        <div style="color: var(--light-gray);">Fonctionnel</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pays disponibles -->
+        <div class="section">
+            <div class="section-title">
+                <span>🌍</span> Destinations disponibles
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+                <div style="background: rgba(0, 0, 0, 0.3); padding: 1rem; border-radius: 10px; text-align: center;">
+                    <div style="font-size: 2rem;">🇲🇱</div>
+                    <div style="color: var(--gold); font-weight: 600;">Mali</div>
+                    <div style="color: var(--light-gray); font-size: 0.9rem;">Bamako</div>
+                </div>
+                <div style="background: rgba(0, 0, 0, 0.3); padding: 1rem; border-radius: 10px; text-align: center;">
+                    <div style="font-size: 2rem;">🇸🇳</div>
+                    <div style="color: var(--gold); font-weight: 600;">Sénégal</div>
+                    <div style="color: var(--light-gray); font-size: 0.9rem;">Dakar</div>
+                </div>
+                <div style="background: rgba(0, 0, 0, 0.3); padding: 1rem; border-radius: 10px; text-align: center;">
+                    <div style="font-size: 2rem;">🇨🇮</div>
+                    <div style="color: var(--gold); font-weight: 600;">Côte d'Ivoire</div>
+                    <div style="color: var(--light-gray); font-size: 0.9rem;">Abidjan</div>
+                </div>
+                <div style="background: rgba(0, 0, 0, 0.3); padding: 1rem; border-radius: 10px; text-align: center;">
+                    <div style="font-size: 2rem;">🇧🇫</div>
+                    <div style="color: var(--gold); font-weight: 600;">Burkina Faso</div>
+                    <div style="color: var(--light-gray); font-size: 0.9rem;">Ouagadougou</div>
+                </div>
+                <div style="background: rgba(0, 0, 0, 0.3); padding: 1rem; border-radius: 10px; text-align: center;">
+                    <div style="font-size: 2rem;">🇨🇲</div>
+                    <div style="color: var(--gold); font-weight: 600;">Cameroun</div>
+                    <div style="color: var(--light-gray); font-size: 0.9rem;">Yaoundé</div>
+                </div>
+                <div style="background: rgba(0, 0, 0, 0.3); padding: 1rem; border-radius: 10px; text-align: center;">
+                    <div style="font-size: 2rem;">🇨🇩</div>
+                    <div style="color: var(--gold); font-weight: 600;">RD Congo</div>
+                    <div style="color: var(--light-gray); font-size: 0.9rem;">Kinshasa</div>
+                </div>
+                <div style="background: rgba(0, 0, 0, 0.3); padding: 1rem; border-radius: 10px; text-align: center;">
+                    <div style="font-size: 2rem;">🇨🇬</div>
+                    <div style="color: var(--gold); font-weight: 600;">Congo-B.</div>
+                    <div style="color: var(--light-gray); font-size: 0.9rem;">Brazzaville</div>
+                </div>
+                <div style="background: rgba(0, 0, 0, 0.3); padding: 1rem; border-radius: 10px; text-align: center;">
+                    <div style="font-size: 2rem;">🇳🇪</div>
+                    <div style="color: var(--gold); font-weight: 600;">Niger</div>
+                    <div style="color: var(--light-gray); font-size: 0.9rem;">Niamey</div>
+                </div>
+                <div style="background: rgba(0, 0, 0, 0.3); padding: 1rem; border-radius: 10px; text-align: center;">
+                    <div style="font-size: 2rem;">🇲🇷</div>
+                    <div style="color: var(--gold); font-weight: 600;">Mauritanie</div>
+                    <div style="color: var(--light-gray); font-size: 0.9rem;">Nouakchott</div>
+                </div>
+                <div style="background: rgba(0, 0, 0, 0.3); padding: 1rem; border-radius: 10px; text-align: center;">
+                    <div style="font-size: 2rem;">🇬🇲</div>
+                    <div style="color: var(--gold); font-weight: 600;">Gambie</div>
+                    <div style="color: var(--light-gray); font-size: 0.9rem;">Banjul</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div style="text-align: center; margin-top: 3rem; padding: 2rem; color: var(--light-gray);">
+            <p style="font-size: 1.2rem; margin-bottom: 0.5rem;">✨ GoldWay - Le BlaBlaCar du colis</p>
+            <p style="font-size: 0.9rem;">Version 1.0 • 100% P2P • 10€/kg • 10 pays</p>
+        </div>
+    </div>
+</body>
+</html>

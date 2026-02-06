@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inscription - GoldWay</title>
+    <link rel="manifest" href="manifest.json">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --gold: #FFD700;
+            --dark-blue: #1a1a2e;
+            --light-gold: #FFE55C;
+            --dark-gold: #DAA520;
+            --white: #ffffff;
+            --light-gray: #f5f5f5;
+            --text-dark: #333333;
+            --error: #ff4444;
+            --success: #00C851;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, var(--dark-blue) 0%, #2d2d44 100%);
+            color: var(--white);
+            min-height: 100vh;
+            padding: 2rem 1rem;
+        }
+
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .logo h1 {
+            font-size: 2.5rem;
+            color: var(--gold);
+            margin-bottom: 0.5rem;
+        }
+
+        .logo p {
+            color: var(--light-gray);
+        }
+
+        .signup-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 215, 0, 0.3);
+            border-radius: 20px;
+            padding: 2rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--gold);
+            font-weight: 600;
+        }
+
+        input[type="text"],
+        input[type="email"],
+        input[type="tel"],
+        input[type="password"],
+        select {
+            width: 100%;
+            padding: 1rem;
+            border: 2px solid rgba(255, 215, 0, 0.3);
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--white);
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+
+        input:focus,
+        select:focus {
+            outline: none;
+            border-color: var(--gold);
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .account-type {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .type-option {
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(255, 215, 0, 0.3);
+            border-radius: 15px;
+            padding: 1.5rem 1rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .type-option:hover {
+            border-color: var(--gold);
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .type-option.selected {
+            border-color: var(--gold);
+            background: rgba(255, 215, 0, 0.1);
+        }
+
+        .type-option input[type="radio"] {
+            display: none;
+        }
+
+        .type-icon {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .type-title {
+            font-weight: 600;
+            color: var(--gold);
+            margin-bottom: 0.3rem;
+        }
+
+        .type-desc {
+            font-size: 0.85rem;
+            color: var(--light-gray);
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: start;
+            gap: 0.5rem;
+            margin: 1.5rem 0;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: auto;
+            margin-top: 0.2rem;
+        }
+
+        .checkbox-group label {
+            margin: 0;
+            font-weight: normal;
+            color: var(--light-gray);
+            font-size: 0.9rem;
+        }
+
+        .checkbox-group a {
+            color: var(--gold);
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            width: 100%;
+            background: var(--gold);
+            color: var(--dark-blue);
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 30px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 1rem;
+        }
+
+        .btn-primary:hover {
+            background: var(--light-gold);
+            transform: scale(1.02);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .login-link {
+            text-align: center;
+            margin-top: 1.5rem;
+            color: var(--light-gray);
+        }
+
+        .login-link a {
+            color: var(--gold);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .error-message {
+            background: rgba(255, 68, 68, 0.2);
+            border: 1px solid var(--error);
+            color: var(--error);
+            padding: 1rem;
+            border-radius: 10px;
+            margin-bottom: 1rem;
+            display: none;
+        }
+
+        .success-message {
+            background: rgba(0, 200, 81, 0.2);
+            border: 1px solid var(--success);
+            color: var(--success);
+            padding: 1rem;
+            border-radius: 10px;
+            margin-bottom: 1rem;
+            display: none;
+        }
+
+        .password-strength {
+            height: 4px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 2px;
+            margin-top: 0.5rem;
+            overflow: hidden;
+        }
+
+        .password-strength-bar {
+            height: 100%;
+            width: 0%;
+            transition: all 0.3s;
+        }
+
+        .strength-weak { background: var(--error); width: 33%; }
+        .strength-medium { background: orange; width: 66%; }
+        .strength-strong { background: var(--success); width: 100%; }
+
+        @media (max-width: 768px) {
+            .account-type {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="logo">
+            <h1>✨ GOLDWAY</h1>
+            <p>Votre colis, notre chemin d'or</p>
+        </div>
+
+        <div class="signup-card">
+            <h2 style="text-align: center; margin-bottom: 2rem; color: var(--gold);">Créer un compte</h2>
+
+            <div id="error-message" class="error-message"></div>
+            <div id="success-message" class="success-message"></div>
+
+            <form id="signup-form">
+                <!-- Type de compte -->
+                <div class="form-group">
+                    <label>Je suis :</label>
+                    <div class="account-type">
+                        <div class="type-option selected" onclick="selectType('sender')">
+                            <input type="radio" name="accountType" value="sender" checked>
+                            <div class="type-icon">📦</div>
+                            <div class="type-title">Expéditeur</div>
+                            <div class="type-desc">J'envoie des colis</div>
+                        </div>
+                        <div class="type-option" onclick="selectType('traveler')">
+                            <input type="radio" name="accountType" value="traveler">
+                            <div class="type-icon">✈️</div>
+                            <div class="type-title">Voyageur</div>
+                            <div class="type-desc">Je transporte des colis</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Informations personnelles -->
+                <div class="form-group">
+                    <label for="firstName">Prénom *</label>
+                    <input type="text" id="firstName" name="firstName" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="lastName">Nom *</label>
+                    <input type="text" id="lastName" name="lastName" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email *</label>
+                    <input type="email" id="email" name="email" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="phone">Téléphone (WhatsApp de préférence) *</label>
+                    <input type="tel" id="phone" name="phone" placeholder="+33 6 12 34 56 78" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="country">Pays de résidence *</label>
+                    <select id="country" name="country" required>
+                        <option value="">Sélectionnez votre pays</option>
+                        <option value="FR">🇫🇷 France</option>
+                        <option value="ML">🇲🇱 Mali</option>
+                        <option value="SN">🇸🇳 Sénégal</option>
+                        <option value="CI">🇨🇮 Côte d'Ivoire</option>
+                        <option value="GN">🇬🇳 Guinée</option>
+                        <option value="BF">🇧🇫 Burkina Faso</option>
+                        <option value="OTHER">🌍 Autre</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="city">Ville *</label>
+                    <input type="text" id="city" name="city" placeholder="Ex: Paris, Bamako..." required>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Mot de passe *</label>
+                    <input type="password" id="password" name="password" required minlength="6">
+                    <div class="password-strength">
+                        <div id="password-strength-bar" class="password-strength-bar"></div>
+                    </div>
+                    <small style="color: var(--light-gray); font-size: 0.85rem;">Minimum 6 caractères</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="confirmPassword">Confirmer le mot de passe *</label>
+                    <input type="password" id="confirmPassword" name="confirmPassword" required>
+                </div>
+
+                <!-- Conditions générales -->
+                <div class="checkbox-group">
+                    <input type="checkbox" id="terms" name="terms" required>
+                    <label for="terms">
+                        J'accepte les <a href="#" target="_blank">conditions générales</a> et la 
+                        <a href="#" target="_blank">politique de confidentialité</a>
+                    </label>
+                </div>
+
+                <div class="checkbox-group">
+                    <input type="checkbox" id="newsletter" name="newsletter">
+                    <label for="newsletter">
+                        Je souhaite recevoir les offres et nouveautés GoldWay
+                    </label>
+                </div>
+
+                <button type="submit" class="btn-primary" id="submit-btn">Créer mon compte</button>
+            </form>
+
+            <div class="login-link">
+                Vous avez déjà un compte ? <a href="login.html">Se connecter</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Sélection du type de compte
+        function selectType(type) {
+            document.querySelectorAll('.type-option').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            event.currentTarget.classList.add('selected');
+            document.querySelector(`input[value="${type}"]`).checked = true;
+        }
+
+        // Force de mot de passe
+        document.getElementById('password').addEventListener('input', function(e) {
+            const password = e.target.value;
+            const strengthBar = document.getElementById('password-strength-bar');
+            
+            let strength = 0;
+            if (password.length >= 6) strength++;
+            if (password.length >= 10) strength++;
+            if (/[A-Z]/.test(password)) strength++;
+            if (/[0-9]/.test(password)) strength++;
+            if (/[^A-Za-z0-9]/.test(password)) strength++;
+
+            strengthBar.className = 'password-strength-bar';
+            if (strength <= 2) strengthBar.classList.add('strength-weak');
+            else if (strength <= 4) strengthBar.classList.add('strength-medium');
+            else strengthBar.classList.add('strength-strong');
+        });
+
+        // Soumission du formulaire
+        document.getElementById('signup-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const errorMsg = document.getElementById('error-message');
+            const successMsg = document.getElementById('success-message');
+            const submitBtn = document.getElementById('submit-btn');
+            
+            errorMsg.style.display = 'none';
+            successMsg.style.display = 'none';
+
+            // Récupération des données
+            const formData = {
+                accountType: document.querySelector('input[name="accountType"]:checked').value,
+                firstName: document.getElementById('firstName').value,
+                lastName: document.getElementById('lastName').value,
+                email: document.getElementById('email').value,
+                phone: document.getElementById('phone').value,
+                country: document.getElementById('country').value,
+                city: document.getElementById('city').value,
+                password: document.getElementById('password').value,
+                confirmPassword: document.getElementById('confirmPassword').value,
+                newsletter: document.getElementById('newsletter').checked
+            };
+
+            // Validation
+            if (formData.password !== formData.confirmPassword) {
+                errorMsg.textContent = '❌ Les mots de passe ne correspondent pas';
+                errorMsg.style.display = 'block';
+                return;
+            }
+
+            if (formData.password.length < 6) {
+                errorMsg.textContent = '❌ Le mot de passe doit contenir au moins 6 caractères';
+                errorMsg.style.display = 'block';
+                return;
+            }
+
+            // Désactiver le bouton
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Création en cours...';
+
+            // Simulation de création de compte (localStorage)
+            setTimeout(() => {
+                // Vérifier si l'email existe déjà
+                const users = JSON.parse(localStorage.getItem('goldway_users') || '[]');
+                
+                if (users.some(u => u.email === formData.email)) {
+                    errorMsg.textContent = '❌ Cet email est déjà utilisé';
+                    errorMsg.style.display = 'block';
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = 'Créer mon compte';
+                    return;
+                }
+
+                // Créer l'utilisateur
+                const newUser = {
+                    id: 'user_' + Date.now(),
+                    ...formData,
+                    createdAt: new Date().toISOString(),
+                    badge: 'bronze',
+                    rating: 0,
+                    totalTrips: 0,
+                    verified: false
+                };
+                delete newUser.confirmPassword; // Ne pas stocker la confirmation
+                delete newUser.password; // Dans une vraie app, hasher le mot de passe
+
+                users.push(newUser);
+                localStorage.setItem('goldway_users', JSON.stringify(users));
+
+                // Connexion automatique
+                localStorage.setItem('goldway_current_user', JSON.stringify(newUser));
+
+                // Message de succès
+                successMsg.textContent = '✅ Compte créé avec succès ! Redirection...';
+                successMsg.style.display = 'block';
+
+                // Redirection
+                setTimeout(() => {
+                    if (formData.accountType === 'traveler') {
+                        window.location.href = 'traveler-dashboard.html';
+                    } else {
+                        window.location.href = 'sender-dashboard.html';
+                    }
+                }, 1500);
+            }, 1000);
+        });
+    </script>
+</body>
+</html>
